@@ -113,3 +113,98 @@ modification.
 The identified shutdown failure was corrected in the
 tested scenario without introducing observed regressions
 in EMRP communication functionality.
+
+## Additional Failure Scenario
+
+### SRV-009: Monitoring Server Unavailability Detection
+
+Test Date:
+    2026-12-05 (Local Time)
+
+Test Conditions:
+    - Monitoring server intentionally offline.
+    - UDP testing client operational.
+    - Destination UDP port: 25001.
+    - Source UDP port: 25002.
+
+Expected Behavior:
+    The testing client should detect communication
+    failures when the monitoring server is unavailable.
+
+Actual Behavior:
+    All seven attempted transactions generated
+    Windows socket error WinError 10054.
+
+    The testing client successfully handled the
+    socket exceptions without an unhandled crash.
+
+    A final test summary was displayed.
+
+Probable Cause:
+    ICMP Destination Unreachable (Port Unreachable)
+    responses generated because no application was
+    listening on the destination UDP port.
+
+Result:
+    PASS - Preliminary server unavailability detection.
+
+Limitations:
+    ICMP responses have not yet been verified
+    using Wireshark.
+
+    Automatic retransmission, alternative path
+    selection, and persistent emergency storage
+    are not implemented in this milestone.
+
+Future Application:
+    Socket-level communication errors will be
+    incorporated into the emergency hub's
+    fault-detection and failover mechanisms.
+
+## Final Operational Verification
+
+### SRV-008A: Idle Server Shutdown
+
+Result: PASS
+
+The monitoring server successfully responded to a keyboard
+interrupt without receiving any incoming UDP traffic.
+
+All communication statistics remained zero, and the server
+socket was closed successfully.
+
+### SRV-008B: Shutdown After Communication
+
+Result: PASS
+
+The monitoring server successfully terminated after processing
+all seven functional test scenarios.
+
+All server statistics matched the expected results.
+
+### SRV-008C: Socket Availability After Shutdown
+
+Result: PASS
+
+All six assigned UDP ports were successfully tested after
+monitoring server termination.
+
+Network diagnostic results:
+
+- Total port tests: 6
+- Passed: 6
+- Failed: 0
+- Two-way UDP communication: PASS
+- Diagnostic socket release: PASS
+
+## Final Verification Summary
+
+- Functional tests: 7/7 PASS
+- Operational tests: 3/3 PASS
+- Total formal tests: 10/10 PASS
+- Preliminary server unavailability detection: PASS
+- BUG-001 status: CLOSED
+- Wireshark verification: PENDING
+
+The monitoring server is functionally and operationally
+verified within the local loopback testing environment.

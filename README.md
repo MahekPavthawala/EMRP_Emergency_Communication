@@ -11,7 +11,7 @@ Emergency Communication System for Elderly Assistance
 - Institution: University of Detroit Mercy
 - Course: ELEE 5680/5690 - Computer Networking
 - Semester: Fall 2026
-- Current Project Version: v0.1.0
+- Current Project Version: v0.2.0
 - Development Status: Active Development
 
 ## Project Overview
@@ -57,6 +57,50 @@ failures and simulated power-loss conditions.
 - Visual Studio Code
 
 ## Current Development Status
+
+## Development Status
+
+| Milestone | Description | Status |
+|---|---|---|
+| v0.1.0 | Network and protocol foundation | Completed |
+| v0.2.0 | Emergency monitoring server | Completed |
+| v0.3.0 | Emergency device and communication hub | Next |
+| v0.4.0 | Independent communication gateways | Planned |
+| v0.5.0 | Static routing and automatic failover | Planned |
+| v0.6.0 | Heartbeat monitoring and persistent queue | Planned |
+| v0.7.0 | Adaptive weighted-cost routing | Planned |
+| v0.8.0 | GNS3 integration and network routing | Planned |
+| v0.9.0 | Experimental performance evaluation | Planned |
+| v1.0.0 | Final validated system | Planned |
+
+## Current Verification Results
+
+- UDP port availability: 6/6 PASS.
+- Server functional tests: 7/7 PASS.
+- Server operational tests: 3/3 PASS.
+- Normal communication packet verification: PASS.
+- Preliminary server unavailability detection: PASS.
+- Graceful Windows server shutdown: Verified.
+- Duplicate emergency suppression: Verified.
+- Server unavailability packet capture: Pending.
+
+## Running the Monitoring Server
+
+From the project root:
+
+    python -m emergency_server.server
+
+## Running Functional Tests
+
+With the monitoring server running in a separate terminal:
+
+    python -m tests.test_server
+
+## Running Network Diagnostics
+
+With all EMRP applications stopped:
+
+    python -m tests.test_sockets
 
 ### Completed
 
