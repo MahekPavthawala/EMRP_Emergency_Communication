@@ -1,0 +1,64 @@
+# ==========================================================
+# EMRP Emergency Communication System
+# Git Ignore Configuration
+# Version: v1.0.0
+# Created: 2026-12-05
+# ==========================================================
+
+# Python generated files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Python virtual environments
+.venv/
+venv/
+env/
+
+# Python testing artifacts
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Visual Studio Code local settings
+.vscode/
+
+# Windows generated files
+Thumbs.db
+Desktop.ini
+
+# Temporary files
+*.tmp
+*.bak
+*.swp
+~$*
+
+# Environment variables and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Runtime logs
+*.log
+results/logs/*
+
+# Runtime databases
+*.db
+*.sqlite
+*.sqlite3
+runtime/
+
+# Raw network packet captures
+*.pcap
+*.pcapng
+
+# Local project backups
+backups/
+EMRP_Version_Backups/
+
+# Python build artifacts
+build/
+dist/
+*.egg-info/
