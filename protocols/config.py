@@ -43,6 +43,10 @@ v1.2.0      2026-12-05    Extended configuration for multipath communication.
                           identifiers for single-path, static multipath
                           and adaptive multipath communication.
                           Defined queue retry configuration.
+v1.3.0      2026-12-05    Added configurable socket polling timeout.
+                          Introduced periodic socket timeout handling
+                          to support responsive application shutdown
+                          on Windows.
 --------------------------------------------------------------------------------
 
 Testing Status:
@@ -131,6 +135,15 @@ MAX_ATTEMPTS_PER_PATH = 1
 
 # Interval before retrying queued emergency messages.
 QUEUE_RETRY_INTERVAL = 5.0
+
+# Maximum time a listening socket waits before returning
+# control to the application.
+#
+# This allows the application to periodically process
+# keyboard interrupts and shutdown requests.
+#
+# Unit: seconds.
+SOCKET_POLL_TIMEOUT = 0.5
 
 
 # ----------------------------------------------------------
