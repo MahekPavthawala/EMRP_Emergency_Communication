@@ -54,14 +54,35 @@ v1.0.1      2026-12-05    Corrected Windows server shutdown issue.
 --------------------------------------------------------------------------------
 
 Testing Status:
-    - Initial server functional testing completed.
+    - Initial functional testing completed.
+    - Functional regression testing completed.
     - All seven original functional tests passed.
-    - Duplicate emergency detection verified.
+    - Emergency incident registration verified.
+    - Duplicate emergency suppression verified.
     - Emergency acknowledgment verified.
     - Heartbeat acknowledgment verified.
-    - Invalid message rejection verified.
-    - Graceful shutdown regression testing pending.
+    - Invalid protocol version rejection verified.
+    - Missing required field rejection verified.
+    - Malformed JSON rejection verified.
+    - Unknown message type rejection verified.
+    - Graceful shutdown after communication verified.
+    - Server statistics verified.
+    - Idle shutdown verification pending.
+    - Socket availability verification pending.
     - Wireshark packet verification pending.
+
+Resolved Issues:
+    BUG-001:
+        Server remained blocked during UDP reception
+        after receiving a keyboard interrupt on Windows.
+
+        Resolution:
+            Introduced configurable socket polling timeout
+            and socket timeout exception handling.
+
+        Verification:
+            Functional regression tests passed.
+            Graceful shutdown after communication verified.
 
 Known Limitations:
     - Emergency incidents are stored in volatile memory.
