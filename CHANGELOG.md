@@ -9,6 +9,64 @@ Design and Implementation of a Fault-Tolerant Multi-Path
 Emergency Communication System for Elderly Assistance.
 
 ---
+## [v0.1.0] - 2026-11-27
+
+### Development Milestone
+Initial network configuration and protocol foundation.
+
+### Added
+- Modular Python project directory structure.
+- Centralized network configuration.
+- UDP port assignments for six system components.
+- EMRP protocol package.
+- Emergency message creation.
+- Emergency acknowledgment creation.
+- Heartbeat and heartbeat acknowledgment creation.
+- Status message creation.
+- JSON message encoding and decoding.
+- EMRP message validation.
+- Communication path identifiers.
+- Routing mode configuration.
+- UDP socket diagnostic program.
+
+### Verified
+- Availability of all six assigned UDP ports.
+- Successful UDP message transmission.
+- Successful UDP message reception.
+- Successful UDP acknowledgment reception.
+- Successful diagnostic socket cleanup.
+
+### Resolved
+- Socket-binding permission error was not reproduced
+  using the revised UDP port assignments.
+
+### Pending
+- Emergency monitoring server.
+- Emergency communication hub.
+- Emergency device simulator.
+- Protocol integration testing.
+- Duplicate emergency detection.
+- Automatic retransmission.
+- Multipath communication gateways.
+- Periodic heartbeat monitoring.
+- Static priority-based failover.
+- Adaptive weighted path selection.
+- Persistent emergency message queue.
+- Power-loss simulation.
+- GNS3 network integration.
+- Wireshark packet captures.
+- Experimental performance evaluation.
+
+### Known Limitations
+- Communication is currently restricted to localhost.
+- Protocol functions have not yet been integration tested.
+- Physical wireless communication is not implemented.
+
+### Milestone Status
+Network diagnostics completed.
+Protocol foundation implemented.
+System integration pending.
+
 ## [v0.2.0] - 2026-12-05
 
 ### Milestone
@@ -86,61 +144,60 @@ Emergency Monitoring Server Implementation and Verification
 ### Next Milestone
 v0.3.0 - Emergency Device and Communication Hub Implementation.
 
+## [v0.3.0] - 2026-12-12
 
-## [v0.1.0] - 2026-11-27
-
-### Development Milestone
-Initial network configuration and protocol foundation.
+### Milestone
+Emergency Device and Communication Hub Implementation
 
 ### Added
-- Modular Python project directory structure.
-- Centralized network configuration.
-- UDP port assignments for six system components.
-- EMRP protocol package.
-- Emergency message creation.
-- Emergency acknowledgment creation.
-- Heartbeat and heartbeat acknowledgment creation.
-- Status message creation.
-- JSON message encoding and decoding.
-- EMRP message validation.
-- Communication path identifiers.
-- Routing mode configuration.
-- UDP socket diagnostic program.
+- Emergency device simulator.
+- Emergency communication hub.
+- Manual emergency request generation.
+- Direct single-path communication baseline.
+- Device-to-hub emergency transmission.
+- Hub-to-server emergency forwarding.
+- Server acknowledgment correlation.
+- Hub-to-device delivery status reporting.
+- End-to-end latency measurement.
+- Hub acknowledgment latency measurement.
+- Hub communication statistics.
+- Server unavailability handling.
+- Windows UDP connection reset handling.
+- Graceful device and hub shutdown.
+- Structured emergency transmission results for future experiments.
 
 ### Verified
-- Availability of all six assigned UDP ports.
-- Successful UDP message transmission.
-- Successful UDP message reception.
-- Successful UDP acknowledgment reception.
-- Successful diagnostic socket cleanup.
+- E2E-001 through E2E-010 passed.
+- WSH-003 packet-level verification passed.
+- Successful emergency delivery.
+- Correct reporting of unconfirmed delivery.
+- Communication restoration following server restart.
+- Message identifier preservation across all communication stages.
 
-### Resolved
-- Socket-binding permission error was not reproduced
-  using the revised UDP port assignments.
+### Preliminary Experimental Results
+- Emergency requests generated: 3
+- Confirmed emergency deliveries: 2
+- Unconfirmed emergency deliveries: 1
+- Correct delivery status responses: 3
+- Average successful end-to-end latency: 1.356 ms
+- Average successful hub ACK latency: 0.746 ms
+- Delivery rate with server available: 100%
+- Delivery status reporting rate: 100%
 
-### Pending
-- Emergency monitoring server.
-- Emergency communication hub.
-- Emergency device simulator.
-- Protocol integration testing.
-- Duplicate emergency detection.
-- Automatic retransmission.
-- Multipath communication gateways.
-- Periodic heartbeat monitoring.
-- Static priority-based failover.
-- Adaptive weighted path selection.
-- Persistent emergency message queue.
-- Power-loss simulation.
-- GNS3 network integration.
-- Wireshark packet captures.
-- Experimental performance evaluation.
+### Wireshark Verification
+- Capture: 03_EMRP_End_to_End_Communication.pcapng
+- Relevant frames: 37-40
+- Verified EMERGENCY, EMERGENCY, ACK, STATUS sequence.
+- Packet-level transaction latency: 1.1281 ms
 
 ### Known Limitations
-- Communication is currently restricted to localhost.
-- Protocol functions have not yet been integration tested.
-- Physical wireless communication is not implemented.
+- Direct hub-to-server communication remains a temporary baseline.
+- All components operate over the local loopback interface.
+- Independent communication gateways are not yet integrated.
+- Automatic failover is not yet implemented.
+- Persistent emergency message storage is not implemented.
+- Emergency requests are processed sequentially.
+- Authentication and encryption are not implemented.
 
-### Milestone Status
-Network diagnostics completed.
-Protocol foundation implemented.
-System integration pending.
+### Next Milestone
+v0.4.0 - Wi-Fi, Cellular and Relay Communication Gateways

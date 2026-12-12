@@ -11,7 +11,7 @@ Emergency Communication System for Elderly Assistance
 - Institution: University of Detroit Mercy
 - Course: ELEE 5680/5690 - Computer Networking
 - Semester: Fall 2026
-- Current Project Version: v0.2.0
+- Current Project Version: v0.3.0
 - Development Status: Active Development
 
 ## Project Overview
@@ -112,6 +112,14 @@ With all EMRP applications stopped:
 - UDP socket diagnostic implementation.
 - Successful verification of all six assigned UDP ports.
 - Successful two-way UDP communication testing.
+- Emergency device simulator
+- Emergency communication hub
+- End-to-end emergency communication
+- Delivery status reporting
+- Server unavailability handling
+- Communication restoration
+- End-to-end latency measurement
+- Wireshark transaction verification
 
 ### Under Development
 

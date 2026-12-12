@@ -5,8 +5,8 @@ Module: server.py
 Component: Emergency Monitoring Server
 
 Author: Mahekkumar Pavthawala
-Current Version: v1.0.0
-Development Status: IMPLEMENTED
+Current Version: v1.0.1
+Development Status: VERIFIED
 Last Updated: 2026-12-05
 
 Purpose:
