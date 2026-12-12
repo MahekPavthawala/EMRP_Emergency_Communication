@@ -201,3 +201,66 @@ Emergency Device and Communication Hub Implementation
 
 ### Next Milestone
 v0.4.0 - Wi-Fi, Cellular and Relay Communication Gateways
+
+## [v0.4.0] - 2026-12-12
+
+### Milestone
+Independent Multi-Path Communication Gateways
+
+### Added
+- Reusable communication gateway implementation.
+- Independent Wi-Fi communication gateway.
+- Independent cellular communication gateway.
+- Independent relay communication gateway.
+- JSON-based communication path configuration.
+- Dynamic configuration reloading.
+- Configurable communication delay.
+- Configurable probabilistic packet loss.
+- Configurable path availability.
+- Residential mains power dependency modeling.
+- Emergency and acknowledgment forwarding.
+- Heartbeat and heartbeat acknowledgment forwarding.
+- Independent gateway communication statistics.
+- Automated gateway verification module.
+
+### Verified
+- GW-001 through GW-006 functional tests passed.
+- GW-007 through GW-013 verification checks passed.
+- WSH-004 packet-level verification passed.
+- Independent operation of all three communication paths.
+- Configurable path failure and ACK timeout behavior.
+- Continued cellular and relay operation during Wi-Fi failure.
+- Graceful shutdown of all gateway processes.
+
+### Preliminary Experimental Results
+- Total transaction attempts: 18
+- Successful transactions: 16
+- Intentionally unsuccessful transactions: 2
+- Unexpected failures: 0
+- Expected outcome verification rate: 100%
+- Average Wi-Fi emergency RTT: 22.412 ms
+- Average cellular emergency RTT: 62.460 ms
+- Average relay emergency RTT: 121.895 ms
+- Unique emergency incidents accepted: 8
+- Heartbeats acknowledged: 8
+
+### Wireshark Verification
+- Capture: 04_EMRP_Gateway_Verification.pcapng
+- Total captured frames: 454
+- Relevant EMRP datagrams: 24
+- Completed transactions: 6
+- Verified all three gateway communication sequences.
+- Average application-to-packet RTT difference: 0.1027 ms.
+
+### Known Limitations
+- Communication paths are simulated using IPv4 loopback.
+- Physical wireless communication is not implemented.
+- Communication delay and packet loss are modeled.
+- Random packet loss testing remains pending.
+- Residential power failure testing remains pending.
+- Gateway processes handle datagrams sequentially.
+- Automatic hub-based path selection is not implemented.
+- Authentication and encryption are not implemented.
+
+### Next Milestone
+v0.5.0 - Automatic Path Selection and Failover

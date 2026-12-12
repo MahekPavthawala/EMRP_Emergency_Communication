@@ -1,0 +1,36 @@
+{
+    "CONFIG_VERSION": "1.0.0",
+    "SYSTEM_POWER": {
+        "MAINS_AVAILABLE": true,
+        "HUB_BACKUP_AVAILABLE": true
+    },
+    "PATHS": {
+        "WIFI": {
+            "ENABLED": true,
+            "DELAY_MS": 10,
+            "PACKET_LOSS": 0.0,
+            "PRIORITY": 1,
+            "MAINS_DEPENDENT": true,
+            "ENERGY_COST": 0.2,
+            "HOP_COUNT": 1
+        },
+        "CELLULAR": {
+            "ENABLED": true,
+            "DELAY_MS": 30,
+            "PACKET_LOSS": 0.0,
+            "PRIORITY": 2,
+            "MAINS_DEPENDENT": false,
+            "ENERGY_COST": 0.8,
+            "HOP_COUNT": 1
+        },
+        "RELAY": {
+            "ENABLED": true,
+            "DELAY_MS": 60,
+            "PACKET_LOSS": 0.0,
+            "PRIORITY": 3,
+            "MAINS_DEPENDENT": false,
+            "ENERGY_COST": 0.1,
+            "HOP_COUNT": 2
+        }
+    }
+}
