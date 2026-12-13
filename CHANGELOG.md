@@ -264,3 +264,51 @@ Independent Multi-Path Communication Gateways
 
 ### Next Milestone
 v0.5.0 - Automatic Path Selection and Failover
+
+## [0.5.0] - 2026-12-13
+
+### Added
+
+- Dedicated routing engine for EMRP communication path selection.
+- Single-path routing mode for baseline comparison.
+- Static-priority multi-path routing mode.
+- Automatic Wi-Fi, cellular, and relay path selection.
+- Automatic failover following acknowledgment timeout.
+- Sequential transmission attempt numbering.
+- Emergency-level experimental CSV logging.
+- Transmission-level experimental CSV logging.
+- Failover recovery latency measurements.
+- Scenario identification through command-line arguments.
+- Twelve automated routing engine unit tests.
+- Preliminary comparative experimental results.
+
+### Changed
+
+- Upgraded emergency hub to software version 1.1.0.
+- Replaced direct hub-to-server communication with gateway-based
+  communication.
+- Extended hub acknowledgment processing to validate the selected
+  gateway and emergency message identifier.
+- Extended hub statistics to record routing and failover performance.
+
+### Verified
+
+- Routing unit tests: 12/12 passed.
+- Preliminary emergency transactions: 7/7 expected outcomes.
+- Total transmission attempts: 10.
+- Scenario A: Normal operation.
+- Scenario B: Primary Wi-Fi path failure.
+- Scenario D: Wi-Fi and cellular path failure.
+- Single-path and multi-path comparative operation.
+- Emergency message identity preservation during retransmission.
+- Wireshark verification of normal operation and multi-path failover.
+- Emergency and transmission-level CSV result generation.
+
+### Known Limitations
+
+- Communication paths are software-simulated.
+- Residential backup-power enforcement remains pending.
+- Periodic heartbeat monitoring remains pending.
+- Adaptive-cost routing is not implemented.
+- Persistent emergency message queuing is not implemented.
+- Preliminary results require additional experimental trials.

@@ -5,58 +5,108 @@ Module: hub.py
 Component: Emergency Communication Hub
 
 Author: Mahekkumar Pavthawala
-Current Version: v1.0.0
-Development Status: INTEGRATION TESTED
-Last Updated: 2026-12-12
+Current Version: v1.1.0
+Development Status: INTEGRATION VERIFIED
+Last Updated: 2026-12-13
 
 Purpose:
-    Coordinate communication between the emergency device
-    and emergency monitoring server.
+    Coordinate reliable emergency communication between the emergency
+    device and emergency monitoring server through multiple independent
+    simulated communication gateways.
 
 Responsibilities:
-    1. Receive emergency requests from the device.
+    1. Receive emergency requests from the emergency device.
     2. Decode and validate incoming EMRP messages.
-    3. Forward emergency messages to the monitoring server.
-    4. Wait for matching server acknowledgments.
-    5. Handle acknowledgment timeouts.
-    6. Return delivery status to the emergency device.
-    7. Maintain communication statistics.
-    8. Measure acknowledgment latency.
+    3. Select communication paths using the routing engine.
+    4. Support single-path and static priority routing.
+    5. Forward emergency messages through communication gateways.
+    6. Validate acknowledgments from the selected gateway.
+    7. Detect acknowledgment timeouts and socket errors.
+    8. Automatically retransmit through alternative paths.
+    9. Preserve original message identifiers and timestamps.
+    10. Maintain transmission attempt numbers.
+    11. Return final delivery status to the emergency device.
+    12. Maintain path-specific communication statistics.
+    13. Measure acknowledgment and delivery latency.
+    14. Record experimental results in CSV format.
+    15. Support graceful application shutdown.
 
 Dependencies:
     - socket
     - time
     - json
+    - argparse
+    - csv
+    - pathlib
     - protocols.config
     - protocols.emrp
+    - emergency_hub.routing
 
 Version History:
-    v1.0.0 - Initial single-path communication hub.
+--------------------------------------------------------------------------------
+Version     Date          Description
+--------------------------------------------------------------------------------
+v1.0.0      2026-12-12    Initial single-path communication hub.
+                          Implemented direct server communication.
+                          Implemented acknowledgment validation.
+                          Implemented device delivery confirmation.
+                          Verified Windows UDP socket error handling.
 
-Testing Status:
-    - Emergency hub socket initialization verified.
-    - Emergency device integration verified.
-    - Monitoring server integration verified.
-    - Emergency message forwarding verified.
-    - Message identifier preservation verified.
-    - Server acknowledgment correlation verified.
-    - Delivery status generation verified.
-    - Windows UDP connection reset handling verified.
-    - Server unavailability handling verified.
-    - Communication restoration verified.
-    - Communication statistics verified.
-    - Graceful hub shutdown verified.
-    - Wireshark packet verification completed.
-    - Independent gateway integration pending.
-    - Automatic failover testing pending.
+v1.1.0      2026-12-13    Integrated independent communication gateways.
+                          Integrated routing engine.
+                          Added command-line routing selection.
+                          Added automatic static priority failover.
+                          Added retransmission management.
+                          Added path-specific statistics.
+                          Added failover performance measurements.
+                          Added CSV-based experimental logging.
+--------------------------------------------------------------------------------
+
+# TESTING STATUS
+# ----------------------------------------------------------------
+# [PASS] Single-path routing integration
+# [PASS] Static-priority multi-path routing integration
+# [PASS] Gateway-based emergency forwarding
+# [PASS] Primary Wi-Fi path selection
+# [PASS] Wi-Fi to cellular automatic failover
+# [PASS] Wi-Fi to cellular to relay automatic failover
+# [PASS] Acknowledgment timeout detection
+# [PASS] Emergency message identity preservation
+# [PASS] Sequential transmission attempt numbering
+# [PASS] Delivery status communication
+# [PASS] Emergency-level CSV result logging
+# [PASS] Transmission-level CSV attempt logging
+# [PASS] Scenario A comparative verification
+# [PASS] Scenario B comparative verification
+# [PASS] Scenario D comparative verification
+# [PASS] Multi-path packet-level Wireshark verification
+#
+# Preliminary integration results:
+#   Emergency transactions : 7
+#   Transmission attempts  : 10
+#   Confirmed deliveries   : 5
+#   Expected unconfirmed   : 2
+#   Expected outcomes      : 7/7
+#
+# Pending:
+#   - Residential power-state integration
+#   - Automated repeated experimental trials
+#   - Periodic heartbeat-based path monitoring
+#   - Persistent emergency message queuing
+# ----------------------------------------------------------------
 
 Known Limitations:
-    - Direct hub-to-server communication is temporary.
-    - Independent gateways are not yet integrated.
-    - Automatic failover is not yet implemented.
+    - Communication paths use IPv4 loopback simulation.
+    - Physical Wi-Fi, cellular and radio links are not implemented.
     - Emergency requests are processed sequentially.
-    - Persistent emergency storage is not implemented.
+    - Concurrent emergency request handling is not implemented.
+    - Persistent emergency message queuing is not implemented.
+    - Adaptive cost routing is not implemented.
+    - Periodic heartbeat-based path monitoring is not implemented.
+    - Hub backup power-state integration is pending.
     - Authentication and encryption are not implemented.
+    - Unconfirmed delivery does not necessarily indicate that the
+      monitoring server failed to receive the emergency.
 
 ================================================================================
 """
@@ -64,15 +114,22 @@ Known Limitations:
 import socket
 import time
 import json
+import argparse
+import csv
+
+from pathlib import Path
 
 from protocols.config import (
     HUB_ADDRESS,
     DEVICE_ADDRESS,
-    SERVER_ADDRESS,
     BUFFER_SIZE,
     ACK_TIMEOUT,
     SOCKET_POLL_TIMEOUT,
-    PATH_WIFI,
+    MAX_ATTEMPTS_PER_PATH,
+    PATH_PRIORITY,
+    ROUTING_SINGLE,
+    ROUTING_STATIC,
+    DEFAULT_ROUTING_MODE,
     MSG_EMERGENCY,
     MSG_ACK
 )
@@ -85,9 +142,30 @@ from protocols.emrp import (
     generate_timestamp
 )
 
+from emergency_hub.routing import RoutingEngine
+
 
 # ==============================================================================
-# SECTION 1: HUB STATISTICS
+# SECTION 1: GENERAL HUB CONFIGURATION
+# ==============================================================================
+
+SOFTWARE_VERSION = "v1.1.0"
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+
+RESULTS_DIRECTORY = PROJECT_ROOT / "results" / "logs"
+
+DEFAULT_RESULTS_FILE = (
+    RESULTS_DIRECTORY / "hub_experiment_results.csv"
+)
+
+DEFAULT_ATTEMPTS_FILE = (
+    RESULTS_DIRECTORY / "hub_transmission_attempts.csv"
+)
+
+
+# ==============================================================================
+# SECTION 2: HUB STATISTICS
 # ==============================================================================
 
 statistics = {
@@ -95,50 +173,170 @@ statistics = {
     "VALID_EMERGENCIES": 0,
     "INVALID_MESSAGES": 0,
     "IGNORED_PACKETS": 0,
+
     "TRANSMISSION_ATTEMPTS": 0,
     "ACK_RECEIVED": 0,
     "ACK_TIMEOUTS": 0,
+
     "DELIVERED_EMERGENCIES": 0,
     "UNCONFIRMED_EMERGENCIES": 0,
+
     "STATUS_MESSAGES_SENT": 0,
-    "TRANSMISSION_ERRORS": 0
+    "TRANSMISSION_ERRORS": 0,
+    "LOGGING_ERRORS": 0,
+
+    "WIFI_ATTEMPTS": 0,
+    "CELLULAR_ATTEMPTS": 0,
+    "RELAY_ATTEMPTS": 0,
+
+    "WIFI_DELIVERIES": 0,
+    "CELLULAR_DELIVERIES": 0,
+    "RELAY_DELIVERIES": 0,
+
+    "RETRANSMISSIONS": 0,
+    "FAILOVER_EVENTS": 0,
+    "SUCCESSFUL_FAILOVERS": 0,
+    "EXHAUSTED_PATHS": 0,
+
+    "TOTAL_DELIVERY_LATENCY_MS": 0.0
 }
 
 
 # ==============================================================================
-# SECTION 2: EVENT LOGGING
+# SECTION 3: CSV EXPERIMENTAL LOGGING CONFIGURATION
+# ==============================================================================
+
+RESULT_FIELDS = [
+    "TIMESTAMP",
+    "SCENARIO",
+    "ROUTING_MODE",
+    "DEVICE_ID",
+    "MESSAGE_ID",
+    "STATUS",
+    "DELIVERED",
+    "SUCCESSFUL_PATH",
+    "ATTEMPTS",
+    "RETRANSMISSIONS",
+    "FAILOVER_EVENTS",
+    "ACK_TIMEOUTS",
+    "DELIVERY_LATENCY_MS",
+    "COMPLETION_TIME_MS",
+    "FAILOVER_RECOVERY_MS",
+    "FINAL_REASON"
+]
+
+ATTEMPT_FIELDS = [
+    "TIMESTAMP",
+    "SCENARIO",
+    "ROUTING_MODE",
+    "MESSAGE_ID",
+    "ATTEMPT_NUMBER",
+    "PATH_ID",
+    "GATEWAY_IP",
+    "GATEWAY_PORT",
+    "OUTCOME",
+    "REASON",
+    "ATTEMPT_LATENCY_MS"
+]
+
+
+# ==============================================================================
+# SECTION 4: EVENT LOGGING
 # ==============================================================================
 
 def log_event(event_type, description):
 
     print(
         f"[{generate_timestamp()}] "
-        f"[{event_type}] {description}"
+        f"[{event_type}] {description}",
+        flush=True
     )
 
 
 # ==============================================================================
-# SECTION 3: WAIT FOR SERVER ACKNOWLEDGMENT
+# SECTION 5: CSV RECORD WRITING
 # ==============================================================================
 
-def wait_for_ack(hub_socket, message_id):
+def write_csv_record(file_path, fieldnames, record):
+
+    try:
+
+        file_path = Path(file_path)
+
+        file_path.parent.mkdir(
+            parents=True,
+            exist_ok=True
+        )
+
+        write_header = (
+            not file_path.exists()
+            or file_path.stat().st_size == 0
+        )
+
+        with file_path.open(
+            mode="a",
+            newline="",
+            encoding="utf-8"
+        ) as csv_file:
+
+            writer = csv.DictWriter(
+                csv_file,
+                fieldnames=fieldnames
+            )
+
+            if write_header:
+
+                writer.writeheader()
+
+            writer.writerow(record)
+
+    except (OSError, ValueError) as error:
+
+        statistics["LOGGING_ERRORS"] += 1
+
+        log_event(
+            "CSV_LOGGING_ERROR",
+            str(error)
+        )
+
+
+# ==============================================================================
+# SECTION 6: WAIT FOR GATEWAY ACKNOWLEDGMENT
+# ==============================================================================
+
+def wait_for_ack(
+    hub_socket,
+    message_id,
+    expected_gateway
+):
+
+    # Use a monotonic clock to prevent system clock adjustments
+    # from affecting acknowledgment deadlines.
 
     deadline = time.monotonic() + ACK_TIMEOUT
 
     while time.monotonic() < deadline:
 
-        remaining_time = deadline - time.monotonic()
+        remaining_time = (
+            deadline - time.monotonic()
+        )
 
         if remaining_time <= 0:
+
             break
 
         hub_socket.settimeout(
-            min(SOCKET_POLL_TIMEOUT, remaining_time)
+            min(
+                SOCKET_POLL_TIMEOUT,
+                remaining_time
+            )
         )
 
         try:
 
-            data, sender_address = hub_socket.recvfrom(65535)
+            data, sender_address = (
+                hub_socket.recvfrom(65535)
+            )
 
         except socket.timeout:
 
@@ -148,21 +346,34 @@ def wait_for_ack(hub_socket, message_id):
 
             statistics["TRANSMISSION_ERRORS"] += 1
 
-            log_event("SOCKET_ERROR", str(error))
+            log_event(
+                "SOCKET_ERROR",
+                str(error)
+            )
 
             return None, "SOCKET_ERROR"
 
         statistics["TOTAL_PACKETS"] += 1
 
-        # ACK must originate from the expected server.
-        if sender_address != SERVER_ADDRESS:
+        # Accept an acknowledgment only from the gateway
+        # selected for the current transmission attempt.
+
+        if sender_address != expected_gateway:
 
             statistics["IGNORED_PACKETS"] += 1
+
+            log_event(
+                "UNEXPECTED_SOURCE",
+                f"Expected: {expected_gateway} | "
+                f"Received: {sender_address}"
+            )
+
             continue
 
         if len(data) > BUFFER_SIZE:
 
             statistics["INVALID_MESSAGES"] += 1
+
             continue
 
         try:
@@ -172,22 +383,39 @@ def wait_for_ack(hub_socket, message_id):
         except ValueError:
 
             statistics["INVALID_MESSAGES"] += 1
+
             continue
 
         if not validate_message(message):
 
             statistics["INVALID_MESSAGES"] += 1
+
             continue
 
         if message["MESSAGE_TYPE"] != MSG_ACK:
 
             statistics["IGNORED_PACKETS"] += 1
+
             continue
 
-        # Reject acknowledgments belonging to another request.
+        # Reject acknowledgments belonging to other requests.
+
         if message["MESSAGE_ID"] != message_id:
 
             statistics["IGNORED_PACKETS"] += 1
+
+            log_event(
+                "ACK_ID_MISMATCH",
+                f"Expected: {message_id} | "
+                f"Received: {message['MESSAGE_ID']}"
+            )
+
+            continue
+
+        if message.get("STATUS") != "ACCEPTED":
+
+            statistics["IGNORED_PACKETS"] += 1
+
             continue
 
         return message, "ACK_RECEIVED"
@@ -198,7 +426,7 @@ def wait_for_ack(hub_socket, message_id):
 
 
 # ==============================================================================
-# SECTION 4: SEND STATUS TO EMERGENCY DEVICE
+# SECTION 7: SEND FINAL STATUS TO EMERGENCY DEVICE
 # ==============================================================================
 
 def send_status(
@@ -231,66 +459,90 @@ def send_status(
 
         statistics["TRANSMISSION_ERRORS"] += 1
 
-        log_event("STATUS_ERROR", str(error))
+        log_event(
+            "STATUS_ERROR",
+            str(error)
+        )
 
 
 # ==============================================================================
-# SECTION 5: PROCESS EMERGENCY REQUEST
+# SECTION 8: EXECUTE INDIVIDUAL TRANSMISSION ATTEMPT
 # ==============================================================================
 
-def process_emergency(
-    message,
-    device_address,
-    hub_socket
+def execute_transmission_attempt(
+    hub_socket,
+    routing_engine,
+    original_message,
+    path_id,
+    attempt_number
 ):
 
-    statistics["VALID_EMERGENCIES"] += 1
+    message_id = original_message["MESSAGE_ID"]
 
-    message_id = message["MESSAGE_ID"]
+    gateway_address = (
+        routing_engine.get_gateway_address(
+            path_id
+        )
+    )
 
-    print("\n" + "=" * 75)
-    print("EMERGENCY REQUEST RECEIVED BY HUB")
-    print("=" * 75)
+    outgoing_message = (
+        routing_engine.prepare_attempt(
+            original_message,
+            path_id,
+            attempt_number
+        )
+    )
 
-    print(json.dumps(message, indent=4))
+    statistics["TRANSMISSION_ATTEMPTS"] += 1
 
-    # Preserve the original message ID and timestamp.
-    outgoing_message = message.copy()
+    statistics[f"{path_id}_ATTEMPTS"] += 1
 
-    # Temporary single-path routing decision.
-    outgoing_message["PATH_ID"] = PATH_WIFI
-    outgoing_message["ATTEMPT_NUMBER"] = 1
+    if attempt_number > 1:
+
+        statistics["RETRANSMISSIONS"] += 1
 
     log_event(
         "PATH_SELECTED",
-        "WIFI - Direct single-path baseline"
+        f"Message ID: {message_id} | "
+        f"Path: {path_id} | "
+        f"Attempt: {attempt_number}"
+    )
+
+    log_event(
+        "GATEWAY_SELECTED",
+        str(gateway_address)
     )
 
     acknowledgment = None
+
+    reason = "TRANSMISSION_ERROR"
+
     start_time = time.perf_counter()
 
     try:
 
-        statistics["TRANSMISSION_ATTEMPTS"] += 1
-
         hub_socket.sendto(
             encode_message(outgoing_message),
-            SERVER_ADDRESS
+            gateway_address
         )
 
         log_event(
             "EMERGENCY_FORWARDED",
-            f"Message ID: {message_id}"
+            f"{message_id} | "
+            f"{path_id} | "
+            f"Attempt {attempt_number}"
         )
 
         log_event(
             "WAITING_ACK",
+            f"Path: {path_id} | "
             f"Timeout: {ACK_TIMEOUT} seconds"
         )
 
         acknowledgment, reason = wait_for_ack(
             hub_socket,
-            message_id
+            message_id,
+            gateway_address
         )
 
     except (OSError, ValueError) as error:
@@ -299,7 +551,10 @@ def process_emergency(
 
         reason = "TRANSMISSION_ERROR"
 
-        log_event("TRANSMISSION_ERROR", str(error))
+        log_event(
+            "TRANSMISSION_ERROR",
+            str(error)
+        )
 
     elapsed_ms = (
         time.perf_counter() - start_time
@@ -308,32 +563,283 @@ def process_emergency(
     if acknowledgment is not None:
 
         statistics["ACK_RECEIVED"] += 1
-        statistics["DELIVERED_EMERGENCIES"] += 1
-
-        status = "DELIVERED"
 
         log_event(
             "ACK_RECEIVED",
-            f"Message ID: {message_id}"
+            f"{message_id} | "
+            f"{path_id} | "
+            f"Attempt {attempt_number}"
         )
 
         log_event(
             "ACK_LATENCY",
-            f"{elapsed_ms:.3f} ms"
+            f"{path_id} | {elapsed_ms:.3f} ms"
         )
 
     else:
 
-        statistics["UNCONFIRMED_EMERGENCIES"] += 1
+        log_event(
+            reason,
+            f"{message_id} | "
+            f"{path_id} | "
+            f"Attempt {attempt_number} | "
+            f"{elapsed_ms:.3f} ms"
+        )
+
+    return {
+        "ACKNOWLEDGMENT": acknowledgment,
+        "REASON": reason,
+        "PATH_ID": path_id,
+        "GATEWAY_ADDRESS": gateway_address,
+        "ATTEMPT_NUMBER": attempt_number,
+        "ELAPSED_MS": elapsed_ms
+    }
+
+
+# ==============================================================================
+# SECTION 9: PROCESS EMERGENCY REQUEST
+# ==============================================================================
+
+def process_emergency(
+    message,
+    device_address,
+    hub_socket,
+    routing_engine,
+    scenario,
+    results_file,
+    attempts_file
+):
+
+    statistics["VALID_EMERGENCIES"] += 1
+
+    message_id = message["MESSAGE_ID"]
+
+    device_id = message["DEVICE_ID"]
+
+    emergency_start_time = time.perf_counter()
+
+    print("\n" + "=" * 75)
+    print("EMERGENCY REQUEST RECEIVED BY HUB")
+    print("=" * 75)
+
+    print(json.dumps(message, indent=4))
+
+    candidate_paths = (
+        routing_engine.get_candidate_paths()
+    )
+
+    log_event(
+        "ROUTING_MODE",
+        routing_engine.routing_mode
+    )
+
+    log_event(
+        "CANDIDATE_PATHS",
+        " -> ".join(candidate_paths)
+    )
+
+    # Initialize emergency-specific performance variables.
+
+    attempt_number = 0
+
+    emergency_failovers = 0
+
+    emergency_timeouts = 0
+
+    first_failure_time = None
+
+    successful_path = None
+
+    acknowledgment = None
+
+    final_reason = "NO_ACK_RECEIVED"
+
+    previous_path = None
+
+    attempt_records = []
+
+    # --------------------------------------------------------------------------
+    # Attempt each candidate path according to the routing policy.
+    # --------------------------------------------------------------------------
+
+    for path_id in candidate_paths:
+
+        # A failover occurs when communication moves from
+        # one attempted path to another path.
+
+        if previous_path is not None:
+
+            if previous_path != path_id:
+
+                statistics["FAILOVER_EVENTS"] += 1
+
+                emergency_failovers += 1
+
+                log_event(
+                    "FAILOVER",
+                    f"{message_id} | "
+                    f"{previous_path} -> {path_id}"
+                )
+
+        for path_attempt in range(
+            MAX_ATTEMPTS_PER_PATH
+        ):
+
+            attempt_number += 1
+
+            attempt_result = (
+                execute_transmission_attempt(
+                    hub_socket,
+                    routing_engine,
+                    message,
+                    path_id,
+                    attempt_number
+                )
+            )
+
+            attempt_finished_time = time.perf_counter()
+
+            acknowledgment = (
+                attempt_result["ACKNOWLEDGMENT"]
+            )
+
+            final_reason = (
+                attempt_result["REASON"]
+            )
+
+            gateway_address = (
+                attempt_result["GATEWAY_ADDRESS"]
+            )
+
+            attempt_latency = (
+                attempt_result["ELAPSED_MS"]
+            )
+
+            # Count timeouts for this particular emergency.
+
+            if final_reason == "ACK_TIMEOUT":
+
+                emergency_timeouts += 1
+
+            # Prepare a detailed transmission attempt record.
+
+            attempt_records.append({
+                "TIMESTAMP": generate_timestamp(),
+                "SCENARIO": scenario,
+                "ROUTING_MODE": (
+                    routing_engine.routing_mode
+                ),
+                "MESSAGE_ID": message_id,
+                "ATTEMPT_NUMBER": attempt_number,
+                "PATH_ID": path_id,
+                "GATEWAY_IP": gateway_address[0],
+                "GATEWAY_PORT": gateway_address[1],
+                "OUTCOME": (
+                    "ACK_RECEIVED"
+                    if acknowledgment is not None
+                    else "UNCONFIRMED"
+                ),
+                "REASON": final_reason,
+                "ATTEMPT_LATENCY_MS": (
+                    round(attempt_latency, 3)
+                )
+            })
+
+            # Stop retransmitting immediately after a valid ACK.
+
+            if acknowledgment is not None:
+
+                successful_path = path_id
+
+                break
+
+            # Record when the first unsuccessful attempt
+            # was detected.
+
+            if first_failure_time is None:
+
+                first_failure_time = (
+                    attempt_finished_time
+                )
+
+        if acknowledgment is not None:
+
+            break
+
+        previous_path = path_id
+
+    # --------------------------------------------------------------------------
+    # Determine the final emergency delivery outcome.
+    # --------------------------------------------------------------------------
+
+    completion_time = time.perf_counter()
+
+    completion_time_ms = (
+        completion_time - emergency_start_time
+    ) * 1000
+
+    delivery_latency_ms = None
+
+    failover_recovery_ms = None
+
+    if acknowledgment is not None:
+
+        status = "DELIVERED"
+
+        statistics["DELIVERED_EMERGENCIES"] += 1
+
+        statistics[
+            f"{successful_path}_DELIVERIES"
+        ] += 1
+
+        delivery_latency_ms = completion_time_ms
+
+        statistics[
+            "TOTAL_DELIVERY_LATENCY_MS"
+        ] += delivery_latency_ms
+
+        if emergency_failovers > 0:
+
+            statistics["SUCCESSFUL_FAILOVERS"] += 1
+
+            if first_failure_time is not None:
+
+                failover_recovery_ms = (
+                    completion_time
+                    - first_failure_time
+                ) * 1000
+
+        log_event(
+            "EMERGENCY_DELIVERED",
+            f"{message_id} | "
+            f"Path: {successful_path} | "
+            f"Attempts: {attempt_number}"
+        )
+
+    else:
 
         status = "UNCONFIRMED"
 
+        statistics["UNCONFIRMED_EMERGENCIES"] += 1
+
+        statistics["EXHAUSTED_PATHS"] += 1
+
         log_event(
-            reason,
-            f"Delivery could not be confirmed: {message_id}"
+            "PATHS_EXHAUSTED",
+            f"{message_id} | "
+            f"Attempts: {attempt_number}"
         )
 
-    # Return the final status to the originating device.
+        log_event(
+            "DELIVERY_UNCONFIRMED",
+            f"No valid acknowledgment received: "
+            f"{message_id}"
+        )
+
+    # --------------------------------------------------------------------------
+    # Return the final status before performing disk logging.
+    # --------------------------------------------------------------------------
+
     send_status(
         hub_socket,
         message_id,
@@ -341,12 +847,173 @@ def process_emergency(
         device_address
     )
 
-    # Restore the listening socket polling interval.
-    hub_socket.settimeout(SOCKET_POLL_TIMEOUT)
+    hub_socket.settimeout(
+        SOCKET_POLL_TIMEOUT
+    )
+
+    # --------------------------------------------------------------------------
+    # Prepare experimental results.
+    # --------------------------------------------------------------------------
+
+    retransmissions = max(
+        0,
+        attempt_number - 1
+    )
+
+    result = {
+        "TIMESTAMP": generate_timestamp(),
+        "SCENARIO": scenario,
+        "ROUTING_MODE": (
+            routing_engine.routing_mode
+        ),
+        "DEVICE_ID": device_id,
+        "MESSAGE_ID": message_id,
+        "STATUS": status,
+        "DELIVERED": int(
+            status == "DELIVERED"
+        ),
+        "SUCCESSFUL_PATH": (
+            successful_path
+            if successful_path is not None
+            else "NONE"
+        ),
+        "ATTEMPTS": attempt_number,
+        "RETRANSMISSIONS": retransmissions,
+        "FAILOVER_EVENTS": emergency_failovers,
+        "ACK_TIMEOUTS": emergency_timeouts,
+        "DELIVERY_LATENCY_MS": (
+            round(delivery_latency_ms, 3)
+            if delivery_latency_ms is not None
+            else ""
+        ),
+        "COMPLETION_TIME_MS": (
+            round(completion_time_ms, 3)
+        ),
+        "FAILOVER_RECOVERY_MS": (
+            round(failover_recovery_ms, 3)
+            if failover_recovery_ms is not None
+            else ""
+        ),
+        "FINAL_REASON": final_reason
+    }
+
+    # Write attempt-level records after the emergency
+    # transaction to avoid introducing disk logging delays
+    # between communication attempts.
+
+    for attempt_record in attempt_records:
+
+        write_csv_record(
+            attempts_file,
+            ATTEMPT_FIELDS,
+            attempt_record
+        )
+
+    write_csv_record(
+        results_file,
+        RESULT_FIELDS,
+        result
+    )
+
+    display_emergency_result(result)
 
 
 # ==============================================================================
-# SECTION 6: DISPLAY HUB STATISTICS
+# SECTION 10: DISPLAY INDIVIDUAL EMERGENCY RESULT
+# ==============================================================================
+
+def display_emergency_result(result):
+
+    print("\n" + "=" * 75)
+    print("EMRP EMERGENCY TRANSACTION RESULT")
+    print("=" * 75)
+
+    print(
+        f"Message ID        : "
+        f"{result['MESSAGE_ID']}"
+    )
+
+    print(
+        f"Scenario          : "
+        f"{result['SCENARIO']}"
+    )
+
+    print(
+        f"Routing Mode      : "
+        f"{result['ROUTING_MODE']}"
+    )
+
+    print(
+        f"Delivery Status   : "
+        f"{result['STATUS']}"
+    )
+
+    print(
+        f"Successful Path   : "
+        f"{result['SUCCESSFUL_PATH']}"
+    )
+
+    print(
+        f"Total Attempts    : "
+        f"{result['ATTEMPTS']}"
+    )
+
+    print(
+        f"Retransmissions   : "
+        f"{result['RETRANSMISSIONS']}"
+    )
+
+    print(
+        f"Failover Events   : "
+        f"{result['FAILOVER_EVENTS']}"
+    )
+
+    print(
+        f"ACK Timeouts      : "
+        f"{result['ACK_TIMEOUTS']}"
+    )
+
+    if result["DELIVERY_LATENCY_MS"] != "":
+
+        print(
+            f"Delivery Latency  : "
+            f"{result['DELIVERY_LATENCY_MS']:.3f} ms"
+        )
+
+    else:
+
+        print(
+            "Delivery Latency  : N/A"
+        )
+
+    print(
+        f"Completion Time   : "
+        f"{result['COMPLETION_TIME_MS']:.3f} ms"
+    )
+
+    if result["FAILOVER_RECOVERY_MS"] != "":
+
+        print(
+            f"Failover Recovery : "
+            f"{result['FAILOVER_RECOVERY_MS']:.3f} ms"
+        )
+
+    else:
+
+        print(
+            "Failover Recovery : N/A"
+        )
+
+    print(
+        f"Final Reason      : "
+        f"{result['FINAL_REASON']}"
+    )
+
+    print("=" * 75)
+
+
+# ==============================================================================
+# SECTION 11: DISPLAY HUB STATISTICS
 # ==============================================================================
 
 def display_statistics():
@@ -357,27 +1024,165 @@ def display_statistics():
 
     for key, value in statistics.items():
 
-        print(f"{key:<30}: {value}")
+        if isinstance(value, float):
+
+            print(
+                f"{key:<35}: {value:.3f}"
+            )
+
+        else:
+
+            print(
+                f"{key:<35}: {value}"
+            )
+
+    total_emergencies = (
+        statistics["VALID_EMERGENCIES"]
+    )
+
+    delivered_emergencies = (
+        statistics["DELIVERED_EMERGENCIES"]
+    )
+
+    print("-" * 75)
+
+    if total_emergencies > 0:
+
+        delivery_success_rate = (
+            delivered_emergencies
+            / total_emergencies
+        ) * 100
+
+        average_attempts = (
+            statistics["TRANSMISSION_ATTEMPTS"]
+            / total_emergencies
+        )
+
+        print(
+            f"{'DELIVERY_SUCCESS_RATE':<35}: "
+            f"{delivery_success_rate:.2f}%"
+        )
+
+        print(
+            f"{'AVERAGE_ATTEMPTS':<35}: "
+            f"{average_attempts:.3f}"
+        )
+
+    else:
+
+        print(
+            f"{'DELIVERY_SUCCESS_RATE':<35}: N/A"
+        )
+
+        print(
+            f"{'AVERAGE_ATTEMPTS':<35}: N/A"
+        )
+
+    if delivered_emergencies > 0:
+
+        average_delivery_latency = (
+            statistics[
+                "TOTAL_DELIVERY_LATENCY_MS"
+            ]
+            / delivered_emergencies
+        )
+
+        print(
+            f"{'AVERAGE_DELIVERY_LATENCY_MS':<35}: "
+            f"{average_delivery_latency:.3f}"
+        )
+
+    else:
+
+        print(
+            f"{'AVERAGE_DELIVERY_LATENCY_MS':<35}: N/A"
+        )
 
     print("=" * 75)
 
 
 # ==============================================================================
-# SECTION 7: DISPLAY STARTUP INFORMATION
+# SECTION 12: DISPLAY STARTUP INFORMATION
 # ==============================================================================
 
-def display_startup_information():
+def display_startup_information(
+    routing_engine,
+    scenario,
+    results_file,
+    attempts_file
+):
+
+    routing_information = (
+        routing_engine.get_routing_information()
+    )
 
     print("\n" + "=" * 75)
     print("EMRP EMERGENCY COMMUNICATION HUB")
     print("=" * 75)
 
-    print("Software Version : v1.0.0")
-    print("Routing Mode     : SINGLE_PATH")
-    print(f"Hub Address      : {HUB_ADDRESS}")
-    print(f"Device Address   : {DEVICE_ADDRESS}")
-    print(f"Server Address   : {SERVER_ADDRESS}")
-    print(f"ACK Timeout      : {ACK_TIMEOUT} seconds")
+    print(
+        f"Software Version : {SOFTWARE_VERSION}"
+    )
+
+    print(
+        f"Routing Mode     : "
+        f"{routing_information['ROUTING_MODE']}"
+    )
+
+    print(
+        f"Scenario         : {scenario}"
+    )
+
+    print(
+        f"Hub Address      : {HUB_ADDRESS}"
+    )
+
+    print(
+        f"Device Address   : {DEVICE_ADDRESS}"
+    )
+
+    print(
+        f"ACK Timeout      : "
+        f"{ACK_TIMEOUT} seconds"
+    )
+
+    print(
+        f"Attempts/Path    : "
+        f"{MAX_ATTEMPTS_PER_PATH}"
+    )
+
+    print(
+        f"Maximum Attempts : "
+        f"{len(routing_engine.get_candidate_paths()) * MAX_ATTEMPTS_PER_PATH}"
+    )
+
+    print("-" * 75)
+    print("Communication Gateway Candidates:")
+
+    for path_id in (
+        routing_engine.get_candidate_paths()
+    ):
+
+        gateway_address = (
+            routing_engine.get_gateway_address(
+                path_id
+            )
+        )
+
+        print(
+            f"  {path_id:<12}: {gateway_address}"
+        )
+
+    print("-" * 75)
+
+    print(
+        f"Results File     : {results_file}"
+    )
+
+    print(
+        f"Attempts File    : {attempts_file}"
+    )
+
     print("Hub Status       : ONLINE")
 
     print("-" * 75)
@@ -387,29 +1192,97 @@ def display_startup_information():
 
 
 # ==============================================================================
-# SECTION 8: MAIN HUB FUNCTION
+# SECTION 13: MAIN HUB FUNCTION
 # ==============================================================================
 
 def main():
+
+    parser = argparse.ArgumentParser(
+        description=(
+            "EMRP Emergency Communication Hub"
+        )
+    )
+
+    parser.add_argument(
+        "--mode",
+        choices=[
+            ROUTING_SINGLE,
+            ROUTING_STATIC
+        ],
+        default=DEFAULT_ROUTING_MODE,
+        help="Communication routing mode."
+    )
+
+    parser.add_argument(
+        "--scenario",
+        default="MANUAL",
+        help="Experimental scenario identifier."
+    )
+
+    parser.add_argument(
+        "--results-file",
+        type=Path,
+        default=DEFAULT_RESULTS_FILE,
+        help="Emergency transaction results CSV."
+    )
+
+    parser.add_argument(
+        "--attempts-file",
+        type=Path,
+        default=DEFAULT_ATTEMPTS_FILE,
+        help="Transmission attempt results CSV."
+    )
+
+    arguments = parser.parse_args()
+
+    routing_engine = RoutingEngine(
+        arguments.mode
+    )
+
+    if MAX_ATTEMPTS_PER_PATH < 1:
+
+        parser.error(
+            "MAX_ATTEMPTS_PER_PATH must be positive."
+        )
+
+    if (
+        arguments.results_file.resolve()
+        == arguments.attempts_file.resolve()
+    ):
+
+        parser.error(
+            "Results and attempts files must be different."
+        )
 
     hub_socket = socket.socket(
         socket.AF_INET,
         socket.SOCK_DGRAM
     )
 
+    exit_code = 0
+
     try:
 
         hub_socket.bind(HUB_ADDRESS)
 
-        hub_socket.settimeout(SOCKET_POLL_TIMEOUT)
+        hub_socket.settimeout(
+            SOCKET_POLL_TIMEOUT
+        )
 
-        display_startup_information()
+        display_startup_information(
+            routing_engine,
+            arguments.scenario,
+            arguments.results_file,
+            arguments.attempts_file
+        )
 
         while True:
 
             try:
 
-                data, sender_address = hub_socket.recvfrom(65535)
+                data, sender_address = (
+                    hub_socket.recvfrom(65535)
+                )
 
             except socket.timeout:
 
@@ -419,22 +1292,33 @@ def main():
 
                 # Windows may report an ICMP port-unreachable
                 # response as a UDP connection reset.
-                statistics["TRANSMISSION_ERRORS"] += 1
 
-                log_event("SOCKET_ERROR", str(error))
+                statistics[
+                    "TRANSMISSION_ERRORS"
+                ] += 1
+
+                log_event(
+                    "SOCKET_ERROR",
+                    str(error)
+                )
 
                 continue
 
             statistics["TOTAL_PACKETS"] += 1
 
+            # Accept emergency requests only from the
+            # registered emergency device endpoint.
+
             if sender_address != DEVICE_ADDRESS:
 
                 statistics["IGNORED_PACKETS"] += 1
+
                 continue
 
             if len(data) > BUFFER_SIZE:
 
                 statistics["INVALID_MESSAGES"] += 1
+
                 continue
 
             try:
@@ -445,7 +1329,10 @@ def main():
 
                 statistics["INVALID_MESSAGES"] += 1
 
-                log_event("DECODE_ERROR", str(error))
+                log_event(
+                    "DECODE_ERROR",
+                    str(error)
+                )
 
                 continue
 
@@ -463,12 +1350,17 @@ def main():
             if message["MESSAGE_TYPE"] != MSG_EMERGENCY:
 
                 statistics["IGNORED_PACKETS"] += 1
+
                 continue
 
             process_emergency(
                 message,
                 sender_address,
-                hub_socket
+                hub_socket,
+                routing_engine,
+                arguments.scenario,
+                arguments.results_file,
+                arguments.attempts_file
             )
 
     except KeyboardInterrupt:
@@ -480,7 +1372,14 @@ def main():
 
     except OSError as error:
 
-        log_event("SOCKET_ERROR", str(error))
+        statistics["TRANSMISSION_ERRORS"] += 1
+
+        log_event(
+            "SOCKET_ERROR",
+            str(error)
+        )
+
+        exit_code = 1
 
     finally:
 
@@ -493,11 +1392,13 @@ def main():
             "Emergency communication hub offline."
         )
 
+    return exit_code
+
 
 # ==============================================================================
-# SECTION 9: PROGRAM ENTRY POINT
+# SECTION 14: PROGRAM ENTRY POINT
 # ==============================================================================
 
 if __name__ == "__main__":
 
-    main()
+    raise SystemExit(main())

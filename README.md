@@ -58,31 +58,54 @@ failures and simulated power-loss conditions.
 
 ## Current Development Status
 
-## Development Status
+**Current Release:** v0.5.0
 
-| Milestone | Description | Status |
-|---|---|---|
-| v0.1.0 | Network and protocol foundation | Completed |
-| v0.2.0 | Emergency monitoring server | Completed |
-| v0.3.0 | Emergency device and communication hub | Next |
-| v0.4.0 | Independent communication gateways | Planned |
-| v0.5.0 | Static routing and automatic failover | Planned |
-| v0.6.0 | Heartbeat monitoring and persistent queue | Planned |
-| v0.7.0 | Adaptive weighted-cost routing | Planned |
-| v0.8.0 | GNS3 integration and network routing | Planned |
-| v0.9.0 | Experimental performance evaluation | Planned |
-| v1.0.0 | Final validated system | Planned |
+The EMRP system currently supports:
 
-## Current Verification Results
+- UDP-based emergency communication.
+- Custom EMRP application-layer messaging.
+- Emergency monitoring server and acknowledgment generation.
+- Emergency device and communication hub integration.
+- Three independently simulated communication gateways.
+- Conventional single-path routing.
+- Static-priority multi-path routing.
+- Automatic acknowledgment-timeout-based failover.
+- Emergency message preservation during retransmission.
+- Server-side duplicate incident detection.
+- Experimental CSV performance logging.
+- Wireshark packet-level verification.
 
-- UDP port availability: 6/6 PASS.
-- Server functional tests: 7/7 PASS.
-- Server operational tests: 3/3 PASS.
-- Normal communication packet verification: PASS.
-- Preliminary server unavailability detection: PASS.
-- Graceful Windows server shutdown: Verified.
-- Duplicate emergency suppression: Verified.
-- Server unavailability packet capture: Pending.
+### Verified Experimental Scenarios
+
+| Scenario | Description | Status |
+|----------|-------------|--------|
+| A | Normal operation | Verified |
+| B | Primary Wi-Fi path failure | Verified |
+| D | Wi-Fi and cellular path failure | Verified |
+| E | Residential power failure | Pending |
+
+### Routing Modes
+
+Single-path baseline:
+
+    python -m emergency_hub.hub --mode SINGLE_PATH --scenario A
+
+Static-priority multi-path routing:
+
+    python -m emergency_hub.hub --mode STATIC_PRIORITY --scenario A
+
+### Preliminary Verification Results
+
+- Automated routing unit tests: 12/12 passed.
+- Emergency transactions: 7.
+- Transmission attempts: 10.
+- Confirmed emergency deliveries: 5.
+- Expected unconfirmed deliveries: 2.
+- Expected experimental outcomes: 7/7.
+
+### Next Development Milestone
+
+v0.6.0 - Residential power failure and backup-power integration.
 
 ## Running the Monitoring Server
 
