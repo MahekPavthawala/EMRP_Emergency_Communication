@@ -312,3 +312,35 @@ v0.5.0 - Automatic Path Selection and Failover
 - Adaptive-cost routing is not implemented.
 - Persistent emergency message queuing is not implemented.
 - Preliminary results require additional experimental trials.
+
+## [v0.6.0] - 2026-12-13
+
+### Added
+- Power management module for residential mains and hub backup power.
+- Dynamic detection of MAINS, BACKUP, and NONE power states.
+- Power-aware emergency transmission control.
+- Automatic communication restoration following simulated power recovery.
+- Power-aware emergency and transmission-level CSV logging.
+- Fifteen automated power management unit tests.
+
+### Changed
+- Updated emergency hub to software version v1.2.0.
+- Integrated power-state validation into emergency processing.
+- Suppressed emergency forwarding and status transmission
+  during complete simulated hub power loss.
+- Distinguished hub power loss from communication ACK timeouts.
+
+### Verified
+- Normal emergency communication under residential mains power.
+- Automatic cellular failover during residential power failure.
+- Single-path communication failure under identical power conditions.
+- Complete hub power-loss handling.
+- Successful communication following power restoration.
+- All 27 routing and power management unit tests.
+- All five power integration experiments.
+
+### Known Limitations
+- Power conditions are simulated through configuration parameters.
+- Physical battery capacity and energy consumption are not modeled.
+- Persistent emergency message queuing is not implemented.
+- Communication gateways operate as localhost UDP processes.

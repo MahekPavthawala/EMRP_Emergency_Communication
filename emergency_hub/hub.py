@@ -5,8 +5,8 @@ Module: hub.py
 Component: Emergency Communication Hub
 
 Author: Mahekkumar Pavthawala
-Current Version: v1.1.0
-Development Status: INTEGRATION VERIFIED
+Current Version: v1.2.0
+Development Status: POWER INTEGRATION - TESTING PENDING
 Last Updated: 2026-12-13
 
 Purpose:
@@ -41,6 +41,7 @@ Dependencies:
     - protocols.config
     - protocols.emrp
     - emergency_hub.routing
+    - emergency_hub.power_manager
 
 Version History:
 --------------------------------------------------------------------------------
@@ -60,6 +61,10 @@ v1.1.0      2026-12-13    Integrated independent communication gateways.
                           Added path-specific statistics.
                           Added failover performance measurements.
                           Added CSV-based experimental logging.
+
+v1.2.0      2026-12-13    Integrated simulated hub power monitoring.
+                          Added power-aware transmission and status suppression.
+                          Added separate power experiment CSV files.
 --------------------------------------------------------------------------------
 
 # TESTING STATUS
@@ -89,7 +94,7 @@ v1.1.0      2026-12-13    Integrated independent communication gateways.
 #   Expected outcomes      : 7/7
 #
 # Pending:
-#   - Residential power-state integration
+#   - v1.2.0 power integration verification
 #   - Automated repeated experimental trials
 #   - Periodic heartbeat-based path monitoring
 #   - Persistent emergency message queuing
@@ -103,7 +108,9 @@ Known Limitations:
     - Persistent emergency message queuing is not implemented.
     - Adaptive cost routing is not implemented.
     - Periodic heartbeat-based path monitoring is not implemented.
-    - Hub backup power-state integration is pending.
+    - Power is sampled in software; battery endurance is not modeled.
+    - Power transitions between samples may not be detected.
+    - Diagnostic logging remains active during simulated power loss.
     - Authentication and encryption are not implemented.
     - Unconfirmed delivery does not necessarily indicate that the
       monitoring server failed to receive the emergency.
@@ -143,24 +150,25 @@ from protocols.emrp import (
 )
 
 from emergency_hub.routing import RoutingEngine
+from emergency_hub.power_manager import PowerManager
 
 
 # ==============================================================================
 # SECTION 1: GENERAL HUB CONFIGURATION
 # ==============================================================================
 
-SOFTWARE_VERSION = "v1.1.0"
+SOFTWARE_VERSION = "v1.2.0"
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 RESULTS_DIRECTORY = PROJECT_ROOT / "results" / "logs"
 
 DEFAULT_RESULTS_FILE = (
-    RESULTS_DIRECTORY / "hub_experiment_results.csv"
+    RESULTS_DIRECTORY / "hub_power_experiment_results.csv"
 )
 
 DEFAULT_ATTEMPTS_FILE = (
-    RESULTS_DIRECTORY / "hub_transmission_attempts.csv"
+    RESULTS_DIRECTORY / "hub_power_transmission_attempts.csv"
 )
 
 
@@ -198,6 +206,11 @@ statistics = {
     "SUCCESSFUL_FAILOVERS": 0,
     "EXHAUSTED_PATHS": 0,
 
+    "POWER_TRANSITIONS": 0,
+    "POWER_BLOCKED_REQUESTS": 0,
+    "POWER_ABORTED_REQUESTS": 0,
+    "POWER_CONFIG_ERRORS": 0,
+    "STATUS_SUPPRESSED_POWER": 0,
     "TOTAL_DELIVERY_LATENCY_MS": 0.0
 }
 
@@ -222,7 +235,12 @@ RESULT_FIELDS = [
     "DELIVERY_LATENCY_MS",
     "COMPLETION_TIME_MS",
     "FAILOVER_RECOVERY_MS",
-    "FINAL_REASON"
+    "FINAL_REASON",
+    "MAINS_AVAILABLE",
+    "HUB_BACKUP_AVAILABLE",
+    "HUB_POWER_SOURCE",
+    "FINAL_POWER_SOURCE",
+    "STATUS_SENT"
 ]
 
 ATTEMPT_FIELDS = [
@@ -236,7 +254,8 @@ ATTEMPT_FIELDS = [
     "GATEWAY_PORT",
     "OUTCOME",
     "REASON",
-    "ATTEMPT_LATENCY_MS"
+    "ATTEMPT_LATENCY_MS",
+    "HUB_POWER_SOURCE"
 ]
 
 
@@ -257,6 +276,33 @@ def log_event(event_type, description):
 # SECTION 5: CSV RECORD WRITING
 # ==============================================================================
 
+power_manager = PowerManager()
+_last_power_state = None
+
+
+def read_power_state():
+    """Sample the simulated supply; fail closed on invalid configuration."""
+    global _last_power_state
+    try:
+        state = power_manager.get_power_state()
+    except (OSError, ValueError) as error:
+        statistics["POWER_CONFIG_ERRORS"] += 1
+        state = {"MAINS_AVAILABLE": None, "HUB_BACKUP_AVAILABLE": None,
+                 "HUB_OPERATIONAL": False, "POWER_SOURCE": "UNKNOWN"}
+        if state != _last_power_state:
+            log_event("POWER_CONFIGURATION_ERROR", str(error))
+    if state != _last_power_state:
+        if _last_power_state is not None:
+            statistics["POWER_TRANSITIONS"] += 1
+        log_event("POWER_STATE", str(state))
+        _last_power_state = state
+    return state
+
+
+def power_failure_reason(state):
+    return "POWER_CONFIG_ERROR" if state["POWER_SOURCE"] == "UNKNOWN" else "HUB_POWER_LOSS"
+
+
 def write_csv_record(file_path, fieldnames, record):
 
     try:
@@ -272,6 +318,11 @@ def write_csv_record(file_path, fieldnames, record):
             not file_path.exists()
             or file_path.stat().st_size == 0
         )
+
+        if not write_header:
+            with file_path.open(newline="", encoding="utf-8") as existing:
+                if next(csv.reader(existing), None) != fieldnames:
+                    raise ValueError(f"CSV schema mismatch: {file_path}")
 
         with file_path.open(
             mode="a",
@@ -316,6 +367,10 @@ def wait_for_ack(
     deadline = time.monotonic() + ACK_TIMEOUT
 
     while time.monotonic() < deadline:
+
+        state = read_power_state()
+        if not state["HUB_OPERATIONAL"]:
+            return None, power_failure_reason(state)
 
         remaining_time = (
             deadline - time.monotonic()
@@ -418,6 +473,9 @@ def wait_for_ack(
 
             continue
 
+        state = read_power_state()
+        if not state["HUB_OPERATIONAL"]:
+            return None, power_failure_reason(state)
         return message, "ACK_RECEIVED"
 
     statistics["ACK_TIMEOUTS"] += 1
@@ -435,6 +493,11 @@ def send_status(
     status,
     device_address
 ):
+
+    if not read_power_state()["HUB_OPERATIONAL"]:
+        statistics["STATUS_SUPPRESSED_POWER"] += 1
+        log_event("STATUS_SUPPRESSED_POWER", message_id)
+        return False
 
     status_message = create_status_message(
         message_id=message_id,
@@ -455,6 +518,8 @@ def send_status(
             f"{message_id} | {status}"
         )
 
+        return True
+
     except (OSError, ValueError) as error:
 
         statistics["TRANSMISSION_ERRORS"] += 1
@@ -463,6 +528,7 @@ def send_status(
             "STATUS_ERROR",
             str(error)
         )
+        return False
 
 
 # ==============================================================================
@@ -521,6 +587,12 @@ def execute_transmission_attempt(
 
     try:
 
+        state = read_power_state()
+        if not state["HUB_OPERATIONAL"]:
+            return {"ACKNOWLEDGMENT": None, "REASON": power_failure_reason(state),
+                    "PATH_ID": path_id, "GATEWAY_ADDRESS": gateway_address,
+                    "ATTEMPT_NUMBER": attempt_number,
+                    "ELAPSED_MS": (time.perf_counter() - start_time) * 1000}
         hub_socket.sendto(
             encode_message(outgoing_message),
             gateway_address
@@ -617,6 +689,8 @@ def process_emergency(
     device_id = message["DEVICE_ID"]
 
     emergency_start_time = time.perf_counter()
+    initial_power = read_power_state()
+    power_abort = False
 
     print("\n" + "=" * 75)
     print("EMERGENCY REQUEST RECEIVED BY HUB")
@@ -664,6 +738,12 @@ def process_emergency(
 
     for path_id in candidate_paths:
 
+        state = read_power_state()
+        if not initial_power["HUB_OPERATIONAL"] or not state["HUB_OPERATIONAL"]:
+            final_reason = power_failure_reason(initial_power if not initial_power["HUB_OPERATIONAL"] else state)
+            power_abort = True
+            break
+
         # A failover occurs when communication moves from
         # one attempted path to another path.
 
@@ -684,6 +764,12 @@ def process_emergency(
         for path_attempt in range(
             MAX_ATTEMPTS_PER_PATH
         ):
+
+            attempt_power = read_power_state()
+            if not attempt_power["HUB_OPERATIONAL"]:
+                final_reason = power_failure_reason(attempt_power)
+                power_abort = True
+                break
 
             attempt_number += 1
 
@@ -740,10 +826,15 @@ def process_emergency(
                     else "UNCONFIRMED"
                 ),
                 "REASON": final_reason,
+                "HUB_POWER_SOURCE": attempt_power["POWER_SOURCE"],
                 "ATTEMPT_LATENCY_MS": (
                     round(attempt_latency, 3)
                 )
             })
+
+            if final_reason in ("HUB_POWER_LOSS", "POWER_CONFIG_ERROR"):
+                power_abort = True
+                break
 
             # Stop retransmitting immediately after a valid ACK.
 
@@ -762,7 +853,7 @@ def process_emergency(
                     attempt_finished_time
                 )
 
-        if acknowledgment is not None:
+        if acknowledgment is not None or power_abort:
 
             break
 
@@ -822,10 +913,13 @@ def process_emergency(
 
         statistics["UNCONFIRMED_EMERGENCIES"] += 1
 
-        statistics["EXHAUSTED_PATHS"] += 1
+        if power_abort:
+            statistics["POWER_BLOCKED_REQUESTS" if attempt_number == 0 else "POWER_ABORTED_REQUESTS"] += 1
+        else:
+            statistics["EXHAUSTED_PATHS"] += 1
 
         log_event(
-            "PATHS_EXHAUSTED",
+            "POWER_ABORT" if power_abort else "PATHS_EXHAUSTED",
             f"{message_id} | "
             f"Attempts: {attempt_number}"
         )
@@ -840,7 +934,13 @@ def process_emergency(
     # Return the final status before performing disk logging.
     # --------------------------------------------------------------------------
 
-    send_status(
+    final_power = read_power_state()
+    if power_abort:
+        statistics["STATUS_SUPPRESSED_POWER"] += 1
+        status_sent = False
+        log_event("STATUS_SUPPRESSED_POWER", message_id)
+    else:
+        status_sent = send_status(
         hub_socket,
         message_id,
         status,
@@ -894,7 +994,12 @@ def process_emergency(
             if failover_recovery_ms is not None
             else ""
         ),
-        "FINAL_REASON": final_reason
+        "FINAL_REASON": final_reason,
+        "MAINS_AVAILABLE": initial_power["MAINS_AVAILABLE"],
+        "HUB_BACKUP_AVAILABLE": initial_power["HUB_BACKUP_AVAILABLE"],
+        "HUB_POWER_SOURCE": initial_power["POWER_SOURCE"],
+        "FINAL_POWER_SOURCE": final_power["POWER_SOURCE"],
+        "STATUS_SENT": int(status_sent)
     }
 
     # Write attempt-level records after the emergency
@@ -1009,6 +1114,9 @@ def display_emergency_result(result):
         f"{result['FINAL_REASON']}"
     )
 
+    print(f"Hub Power Source  : {result['HUB_POWER_SOURCE']}")
+    print(f"Final Power Source: {result['FINAL_POWER_SOURCE']}")
+    print(f"Status Sent       : {result['STATUS_SENT']}")
     print("=" * 75)
 
 
@@ -1183,7 +1291,9 @@ def display_startup_information(
         f"Attempts File    : {attempts_file}"
     )
 
-    print("Hub Status       : ONLINE")
+    state = read_power_state()
+    print(f"Power Source     : {state['POWER_SOURCE']}")
+    print(f"Hub Status       : {'ONLINE' if state['HUB_OPERATIONAL'] else 'POWER UNAVAILABLE'}")
 
     print("-" * 75)
     print("Waiting for emergency requests...")
@@ -1277,6 +1387,8 @@ def main():
         )
 
         while True:
+
+            read_power_state()
 
             try:
 
