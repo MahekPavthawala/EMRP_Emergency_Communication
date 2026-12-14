@@ -62,3 +62,19 @@ EMRP_Version_Backups/
 build/
 dist/
 *.egg-info/
+# ==========================================================
+# Dashboard and experimental runtime artifacts
+# ==========================================================
+
+.streamlit/secrets.toml
+
+# Downloaded dashboard installation packages
+/EMRP_Dashboard_v*.zip
+/EMRP_Dashboard_v*/
+
+# Generated experimental process logs
+results/experiments/**/process_logs/
+
+# Local editor and operating system artifacts
+.idea/
+.DS_Store

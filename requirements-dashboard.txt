@@ -1,0 +1,8 @@
+# ==========================================================
+# EMRP Dashboard Dependencies
+# Project Release: v1.0.0
+# ==========================================================
+
+# Uses the consolidated project dependency specification.
+
+-r requirements.txt

@@ -1,0 +1,16 @@
+# ==========================================================
+# EMRP Emergency Communication System
+# Python Dependency Configuration
+# Project Release: v1.0.0
+# Author: Mahekkumar Pavthawala
+# Institution: University of Detroit Mercy
+# Created: 2026-12-14
+# ==========================================================
+
+# Core networking components use the Python standard library.
+# External dependencies support the interactive dashboard,
+# experimental data analysis, and research visualization.
+
+streamlit==1.68.0
+pandas==3.1.2
+matplotlib==3.11.2

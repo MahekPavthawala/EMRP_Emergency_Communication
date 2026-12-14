@@ -1,0 +1,22 @@
+{
+  "started_utc": "2026-12-14T14:41:02.241380+00:00",
+  "runner_version": "1.0.0",
+  "controller_version": "1.0.1",
+  "git_commit": "8c4f52cbb7bafd7c312fbcf1b8e4abd0f86502b3",
+  "python": "3.15.0 (tags/v3.15.0:d220409, Oct  9 2026, 11:55:56) [MSC v.1951 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "trials_per_configuration": 1,
+  "planned_transactions": 8,
+  "scenarios": [
+    "A",
+    "B",
+    "D",
+    "E"
+  ],
+  "routing_modes": [
+    "SINGLE_PATH",
+    "STATIC_PRIORITY"
+  ],
+  "ack_timeout_seconds": 2.0,
+  "design": "Sequential deterministic localhost UDP experiments"
+}

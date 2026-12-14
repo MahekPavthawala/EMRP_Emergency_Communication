@@ -1,0 +1,10 @@
+{
+  "status": "PASS",
+  "requests": 240,
+  "attempts": 360,
+  "delivered": 150,
+  "unconfirmed": 90,
+  "retransmissions": 120,
+  "timeouts": 210,
+  "trials_per_configuration": 30
+}

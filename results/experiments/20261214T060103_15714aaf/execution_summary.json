@@ -1,0 +1,16 @@
+{
+  "status": "PASS",
+  "finished_utc": "2026-12-14T06:01:47.763015+00:00",
+  "planned": 24,
+  "elapsed_seconds": 44.439,
+  "completed": 24,
+  "passed_validation": 24,
+  "failed_validation": 0,
+  "delivered": 15,
+  "unconfirmed": 9,
+  "attempts": 36,
+  "retransmissions": 12,
+  "ack_timeouts": 21,
+  "successful_failovers": 9,
+  "error": null
+}

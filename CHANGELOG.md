@@ -1,346 +1,604 @@
-# EMRP Emergency Communication System
-## Project Development Changelog
+# Changelog
 
-Author: Mahekkumar Pavthawala
-Course: ELEE 5680/5690 - Computer Networking
+All significant changes to the Emergency Multi-Path Reliability Protocol (EMRP) Emergency Communication System are documented in this file.
 
-Project:
-Design and Implementation of a Fault-Tolerant Multi-Path
-Emergency Communication System for Elderly Assistance.
+The project follows a milestone-based versioning approach inspired by Semantic Versioning.
+
+- **Major version:** Significant architectural changes or major project releases.
+- **Minor version:** New functionality and development milestones.
+- **Patch version:** Bug fixes, refinements, and compatibility improvements.
+
+The software release version is independent of the EMRP communication protocol version.
 
 ---
-## [v0.1.0] - 2026-11-27
 
-### Development Milestone
-Initial network configuration and protocol foundation.
+## [1.0.0] — 2026-12-14 — Final Academic Release (Planned)
 
 ### Added
-- Modular Python project directory structure.
-- Centralized network configuration.
-- UDP port assignments for six system components.
-- EMRP protocol package.
-- Emergency message creation.
-- Emergency acknowledgment creation.
-- Heartbeat and heartbeat acknowledgment creation.
-- Status message creation.
-- JSON message encoding and decoding.
-- EMRP message validation.
-- Communication path identifiers.
-- Routing mode configuration.
-- UDP socket diagnostic program.
 
-### Verified
-- Availability of all six assigned UDP ports.
-- Successful UDP message transmission.
-- Successful UDP message reception.
-- Successful UDP acknowledgment reception.
-- Successful diagnostic socket cleanup.
+- Complete project documentation.
+- Installation and deployment instructions.
+- EMRP protocol specification.
+- Experimental methodology and research results.
+- Testing and validation documentation.
+- Interactive demonstration instructions.
+- Technical limitations and future research directions.
+- Final repository organization.
+- Reproducible experimental datasets and performance figures.
+- AI-assisted development disclosure.
 
-### Resolved
-- Socket-binding permission error was not reproduced
-  using the revised UDP port assignments.
+### Validation
 
-### Pending
-- Emergency monitoring server.
-- Emergency communication hub.
-- Emergency device simulator.
-- Protocol integration testing.
-- Duplicate emergency detection.
-- Automatic retransmission.
-- Multipath communication gateways.
-- Periodic heartbeat monitoring.
-- Static priority-based failover.
-- Adaptive weighted path selection.
-- Persistent emergency message queue.
-- Power-loss simulation.
-- GNS3 network integration.
-- Wireshark packet captures.
-- Experimental performance evaluation.
+- 240 emergency transactions evaluated.
+- 360 transmission attempts recorded.
+- 240/240 automated transaction validations passed.
+- Final dataset integrity audit passed.
+- Routing and power-management regression testing completed during development.
+- Default communication configuration restoration verified.
+- All six UDP communication ports successfully released after shutdown.
 
-### Known Limitations
-- Communication is currently restricted to localhost.
-- Protocol functions have not yet been integration tested.
-- Physical wireless communication is not implemented.
+### Release Summary
 
-### Milestone Status
-Network diagnostics completed.
-Protocol foundation implemented.
-System integration pending.
+The final release consolidates the complete networking architecture, experimental framework, performance analysis, and interactive demonstration platform into a reproducible academic research prototype.
 
-## [v0.2.0] - 2026-12-05
+---
 
-### Milestone
-Emergency Monitoring Server Implementation and Verification
+## [0.9.2] — 2026-12-14 — Dashboard Visualization Improvements
 
 ### Added
-- Emergency monitoring server implementation.
-- UDP-based EMRP message reception and processing.
-- Emergency incident registration.
-- In-memory emergency incident storage.
-- Duplicate emergency detection and suppression.
-- Emergency acknowledgment generation.
-- Heartbeat reception and acknowledgment.
-- Protocol version and message structure validation.
-- Invalid and malformed message rejection.
-- Timestamped server event logging.
-- Server communication statistics.
-- Automated server functional testing module.
-- Application-level round-trip latency measurements.
-- Wireshark packet-level communication verification.
-- Functional and regression testing documentation.
+
+- Dynamic communication sequence visualization.
+- Color-coded transmission outcomes.
+- Expanded emergency transaction performance indicators.
+- Formatted transmission attempt history.
+- Dedicated transaction metadata section.
+- Collapsible advanced protocol diagnostics.
+- Session-based emergency transaction history.
+- Improved visualization of complete hub power failure.
 
 ### Changed
-- Updated config.py from v1.2.0 to v1.3.0.
-- Introduced configurable socket polling timeout.
-- Updated server.py from v1.0.0 to v1.0.1.
-- Improved Windows socket shutdown handling.
 
-### Fixed
-- BUG-001: Monitoring server failed to respond to Ctrl+C
-  during blocking UDP reception.
-- Introduced a 0.5-second socket polling timeout.
-- Verified graceful shutdown during idle operation.
-- Verified graceful shutdown after communication.
-- Verified socket availability after server termination.
+- Replaced raw transmission tables with presentation-oriented tables.
+- Improved emergency delivery status presentation.
+- Improved message identifier and timestamp presentation.
+- Updated deprecated Streamlit interface parameters.
+- Improved dashboard readability and demonstration usability.
 
-### Verified
-- SRV-001: Valid emergency message - PASS.
-- SRV-002: Duplicate emergency transmission - PASS.
-- SRV-003: Heartbeat communication - PASS.
-- SRV-004: Invalid protocol version rejection - PASS.
-- SRV-005: Missing required field rejection - PASS.
-- SRV-006: Malformed JSON rejection - PASS.
-- SRV-007: Unknown message type rejection - PASS.
-- SRV-008A: Idle server shutdown - PASS.
-- SRV-008B: Shutdown after communication - PASS.
-- SRV-008C: Socket availability after shutdown - PASS.
-- SRV-009: Server unavailability detection - Preliminary PASS.
-- WSH-001: Normal communication packet verification - PASS.
-- All six assigned UDP ports verified.
-- Two-way UDP communication verified.
+### Validation
+
+- Dashboard startup verified.
+- Successful emergency delivery verified.
+- Emergency device timeout behavior verified.
+- Infrastructure shutdown and configuration restoration verified.
+
+Full visual acceptance testing of all dashboard scenarios remains outstanding.
+
+### Component Version
+
+- Interactive Dashboard: v1.1.0
+
+---
+
+## [0.9.1] — 2026-12-14 — Interactive Demonstration Dashboard
+
+### Added
+
+- Streamlit-based interactive demonstration interface.
+- Infrastructure startup and shutdown controls.
+- Routing architecture selection.
+- Emergency request generation.
+- Communication path availability controls.
+- Configurable communication delays.
+- Configurable packet-loss probabilities.
+- Residential mains and backup power controls.
+- Protocol diagnostics and process log inspection.
+- Automated experiment execution interface.
+- Research performance visualization.
+- Windows demonstration launcher.
+- Dashboard dependency specification.
+
+### Dashboard Modules
+
+- Control Center
+- Live Demonstration
+- Protocol Analyzer
+- Experiment Laboratory
+- Performance Analytics
+
+### Validation
+
+- Dashboard communication with actual UDP networking components verified.
+- Emergency request generation and delivery confirmation verified.
+- Multipath relay failover demonstrated.
+- Dashboard shutdown procedures established.
+
+### Component Version
+
+- Interactive Dashboard: v1.0.0
+
+---
+
+## [0.9.0] — 2026-12-14 — Performance Analysis
+
+### Added
+
+- Automated experimental dataset processing.
+- Dataset integrity verification.
+- Scenario-level performance aggregation.
+- Detailed latency statistics.
+- Delivery confirmation rate calculations.
+- Successful delivery latency calculations.
+- Transaction completion time calculations.
+- Failover recovery time calculations.
+- Retransmission overhead calculations.
+- CSV-based statistical summaries.
+- PNG and PDF research figure generation.
+
+### Statistical Measurements
+
+- Sample count
+- Mean
+- Median
+- Standard deviation
+- Minimum
+- Maximum
+- 95th percentile
+
+### Research Figures
+
+1. Delivery confirmation rate comparison.
+2. Mean successful delivery latency.
+3. Mean transaction completion time.
+4. Mean failover recovery time.
+5. Retransmission overhead comparison.
+
+### Validation
+
+- Final experimental dataset processed successfully.
+- Dataset integrity audit completed.
+- Statistical summaries generated.
+- Five principal research figures generated.
+
+### Component Version
+
+- Performance Analysis: v1.0.0
+
+---
+
+## [0.8.0] — 2026-12-14 — Final Experimental Evaluation
+
+### Added
+
+- Final comparative experimental dataset.
+- Four controlled communication scenarios.
+- Two communication routing architectures.
+- Thirty repeated trials per experimental configuration.
+- Emergency transaction records.
+- Transmission attempt records.
+- Device-side transaction records.
+- Automated validation records.
+- Experimental configuration metadata.
+- Execution summary.
+- Archived experimental dataset.
+
+### Experimental Scenarios
+
+- Scenario A: Normal communication operation.
+- Scenario B: Residential Wi-Fi communication failure.
+- Scenario D: Simultaneous Wi-Fi and cellular failure.
+- Scenario E: Residential power failure with backup-powered hub.
 
 ### Experimental Results
-- Functional tests: 7/7 PASS.
-- Operational tests: 3/3 PASS.
-- Completed formal tests: 11/11 PASS.
-- Unique emergency incidents: 1.
-- Duplicate emergency messages: 1.
-- Emergency acknowledgments: 2.
-- Heartbeat acknowledgments: 1.
-- Invalid messages rejected: 4.
-- Transmission errors during normal testing: 0.
-- Average application-level regression RTT: 0.5723 ms.
 
-### Known Limitations
-- Communication currently restricted to IPv4 loopback.
-- Emergency incident storage is volatile.
-- Independent communication gateways are not implemented.
-- Automatic retransmission and failover are not implemented.
-- Persistent emergency queue is not implemented.
-- Adaptive routing is not implemented.
-- Authentication and encryption are not implemented.
-- WSH-002 server unavailability packet capture remains pending.
+| Measurement | Result |
+|---|---:|
+| Experimental configurations | 8 |
+| Trials per configuration | 30 |
+| Emergency transactions | 240 |
+| Transmission attempts | 360 |
+| Confirmed deliveries | 150 |
+| Unconfirmed deliveries | 90 |
+| Retransmissions | 120 |
+| ACK timeouts | 210 |
+| Successful failover transactions | 90 |
+| Automated validation passes | 240 |
+| Automated validation failures | 0 |
 
-### Next Milestone
-v0.3.0 - Emergency Device and Communication Hub Implementation.
+### Comparative Results
 
-## [v0.3.0] - 2026-12-12
+| Measurement | Single-Path | Multipath |
+|---|---:|---:|
+| Emergency transactions | 120 | 120 |
+| Confirmed deliveries | 30 | 120 |
+| Unconfirmed deliveries | 90 | 0 |
+| Delivery confirmation rate | 25% | 100% |
+| Transmission attempts | 120 | 240 |
+| Retransmissions | 0 | 120 |
+| ACK timeouts | 90 | 120 |
 
-### Milestone
-Emergency Device and Communication Hub Implementation
+The proposed architecture demonstrated a 75-percentage-point improvement in delivery confirmation across the selected, equally weighted experimental scenarios.
 
-### Added
-- Emergency device simulator.
-- Emergency communication hub.
-- Manual emergency request generation.
-- Direct single-path communication baseline.
-- Device-to-hub emergency transmission.
-- Hub-to-server emergency forwarding.
-- Server acknowledgment correlation.
-- Hub-to-device delivery status reporting.
-- End-to-end latency measurement.
-- Hub acknowledgment latency measurement.
-- Hub communication statistics.
-- Server unavailability handling.
-- Windows UDP connection reset handling.
-- Graceful device and hub shutdown.
-- Structured emergency transmission results for future experiments.
+These measurements describe controlled software experiments and do not establish real-world emergency communication reliability.
 
-### Verified
-- E2E-001 through E2E-010 passed.
-- WSH-003 packet-level verification passed.
-- Successful emergency delivery.
-- Correct reporting of unconfirmed delivery.
-- Communication restoration following server restart.
-- Message identifier preservation across all communication stages.
+---
 
-### Preliminary Experimental Results
-- Emergency requests generated: 3
-- Confirmed emergency deliveries: 2
-- Unconfirmed emergency deliveries: 1
-- Correct delivery status responses: 3
-- Average successful end-to-end latency: 1.356 ms
-- Average successful hub ACK latency: 0.746 ms
-- Delivery rate with server available: 100%
-- Delivery status reporting rate: 100%
-
-### Wireshark Verification
-- Capture: 03_EMRP_End_to_End_Communication.pcapng
-- Relevant frames: 37-40
-- Verified EMERGENCY, EMERGENCY, ACK, STATUS sequence.
-- Packet-level transaction latency: 1.1281 ms
-
-### Known Limitations
-- Direct hub-to-server communication remains a temporary baseline.
-- All components operate over the local loopback interface.
-- Independent communication gateways are not yet integrated.
-- Automatic failover is not yet implemented.
-- Persistent emergency message storage is not implemented.
-- Emergency requests are processed sequentially.
-- Authentication and encryption are not implemented.
-
-### Next Milestone
-v0.4.0 - Wi-Fi, Cellular and Relay Communication Gateways
-
-## [v0.4.0] - 2026-12-12
-
-### Milestone
-Independent Multi-Path Communication Gateways
-
-### Added
-- Reusable communication gateway implementation.
-- Independent Wi-Fi communication gateway.
-- Independent cellular communication gateway.
-- Independent relay communication gateway.
-- JSON-based communication path configuration.
-- Dynamic configuration reloading.
-- Configurable communication delay.
-- Configurable probabilistic packet loss.
-- Configurable path availability.
-- Residential mains power dependency modeling.
-- Emergency and acknowledgment forwarding.
-- Heartbeat and heartbeat acknowledgment forwarding.
-- Independent gateway communication statistics.
-- Automated gateway verification module.
-
-### Verified
-- GW-001 through GW-006 functional tests passed.
-- GW-007 through GW-013 verification checks passed.
-- WSH-004 packet-level verification passed.
-- Independent operation of all three communication paths.
-- Configurable path failure and ACK timeout behavior.
-- Continued cellular and relay operation during Wi-Fi failure.
-- Graceful shutdown of all gateway processes.
-
-### Preliminary Experimental Results
-- Total transaction attempts: 18
-- Successful transactions: 16
-- Intentionally unsuccessful transactions: 2
-- Unexpected failures: 0
-- Expected outcome verification rate: 100%
-- Average Wi-Fi emergency RTT: 22.412 ms
-- Average cellular emergency RTT: 62.460 ms
-- Average relay emergency RTT: 121.895 ms
-- Unique emergency incidents accepted: 8
-- Heartbeats acknowledged: 8
-
-### Wireshark Verification
-- Capture: 04_EMRP_Gateway_Verification.pcapng
-- Total captured frames: 454
-- Relevant EMRP datagrams: 24
-- Completed transactions: 6
-- Verified all three gateway communication sequences.
-- Average application-to-packet RTT difference: 0.1027 ms.
-
-### Known Limitations
-- Communication paths are simulated using IPv4 loopback.
-- Physical wireless communication is not implemented.
-- Communication delay and packet loss are modeled.
-- Random packet loss testing remains pending.
-- Residential power failure testing remains pending.
-- Gateway processes handle datagrams sequentially.
-- Automatic hub-based path selection is not implemented.
-- Authentication and encryption are not implemented.
-
-### Next Milestone
-v0.5.0 - Automatic Path Selection and Failover
-
-## [0.5.0] - 2026-12-13
+## [0.7.0] — 2026-12-14 — Automated Experimental Framework
 
 ### Added
 
-- Dedicated routing engine for EMRP communication path selection.
-- Single-path routing mode for baseline comparison.
-- Static-priority multi-path routing mode.
-- Automatic Wi-Fi, cellular, and relay path selection.
-- Automatic failover following acknowledgment timeout.
-- Sequential transmission attempt numbering.
-- Emergency-level experimental CSV logging.
-- Transmission-level experimental CSV logging.
-- Failover recovery latency measurements.
-- Scenario identification through command-line arguments.
-- Twelve automated routing engine unit tests.
-- Preliminary comparative experimental results.
+- Automated system controller.
+- Networking process lifecycle management.
+- Automated UDP port availability verification.
+- Infrastructure readiness detection.
+- Automated scenario configuration.
+- Dynamic communication path configuration.
+- Dynamic power configuration.
+- Persistent device socket management during experimental sessions.
+- Automated emergency transaction generation.
+- Unique experimental session directories.
+- Process-specific diagnostic logs.
+- Automatic configuration restoration.
+- Automated experiment runner.
+- Configurable trial counts.
+- Automated expected-outcome validation.
+- Experimental metadata and execution summaries.
+
+### Fixed
+
+#### BUG-002 — Transaction Record Synchronization
+
+The emergency device could receive a delivery status before the communication hub completed writing its corresponding experimental records.
+
+The system controller was updated to wait for the matching emergency transaction record and associated transmission attempt records before completing the transaction.
+
+This prevents premature experimental termination and incomplete dataset collection.
+
+### Validation
+
+- Controller regression: 8 emergency transactions and 12 transmission records verified.
+- Automated smoke test: 8/8 transactions passed.
+- Repeated-trial regression: 24/24 transactions passed.
+- Configuration restoration verified.
+- UDP port cleanup verified.
+
+### Component Versions
+
+- System Controller: v1.0.1
+- Experiment Runner: v1.0.0
+
+---
+
+## [0.6.0] — 2026-12-13/14 — Power-Aware Communication
+
+### Added
+
+- Communication hub power-management module.
+- Simulated residential mains availability.
+- Simulated backup power availability.
+- Dynamic hub power-source selection.
+- Mains-dependent communication path modeling.
+- Power-aware emergency forwarding.
+- Power-aware acknowledgment processing.
+- Power-aware delivery-status transmission.
+- Complete hub power-loss detection.
+- Power restoration handling.
+- Power-related transaction logging.
+- Power-management unit tests.
 
 ### Changed
 
-- Upgraded emergency hub to software version 1.1.0.
-- Replaced direct hub-to-server communication with gateway-based
-  communication.
-- Extended hub acknowledgment processing to validate the selected
-  gateway and emergency message identifier.
-- Extended hub statistics to record routing and failover performance.
+- Extended communication path configuration with power dependencies.
+- Extended communication hub with power-state monitoring.
+- Extended experimental records with initial and final power sources.
+- Extended transaction records with power-related termination reasons.
 
-### Verified
+### Power States
+
+| State | Description |
+|---|---|
+| MAINS | Residential mains power available |
+| BACKUP | Mains unavailable; backup supply available |
+| NONE | Both mains and backup supplies unavailable |
+
+### Validation
+
+- Power-management unit tests: 15/15 passed.
+- Combined routing and power-management unit tests: 27/27 passed.
+- Normal power operation verified.
+- Backup-powered multipath communication verified.
+- Single-path residential power failure verified.
+- Complete hub power failure verified.
+- Communication following power restoration verified.
+- Power-related Wireshark captures collected.
+
+### Component Versions
+
+- Communication Hub: v1.2.0
+- Power Manager: v1.0.0
+- Power Management Tests: v1.0.0
+
+---
+
+## [0.5.1] — 2026-12-13 — Multipath Verification Refinements
+
+### Changed
+
+- Consolidated multipath verification evidence.
+- Organized preliminary experimental results.
+- Refined communication failover documentation.
+
+### Validation
+
+- Normal communication operation verified.
+- Wi-Fi failure and cellular failover verified.
+- Simultaneous Wi-Fi and cellular failure verified.
+- Single-path baseline behavior verified.
+- Message identifier preservation during failover verified.
+
+---
+
+## [0.5.0] — 2026-12-13 — Multipath Routing and Failover
+
+### Added
+
+- Routing engine.
+- Single-path routing architecture.
+- Static-priority multipath routing architecture.
+- Automatic acknowledgment-based path failover.
+- Sequential communication path selection.
+- Emergency retransmission handling.
+- Transmission attempt numbering.
+- Routing mode selection through command-line arguments.
+- Emergency transaction CSV logging.
+- Transmission attempt CSV logging.
+- Delivery latency measurements.
+- Transaction completion time measurements.
+- Failover recovery time measurements.
+- Retransmission and acknowledgment timeout counters.
+- Routing unit tests.
+
+### Routing Policies
+
+- SINGLE_PATH
+- STATIC_PRIORITY
+
+### Default Multipath Sequence
+
+Wi-Fi → Cellular → Relay
+
+### Validation
 
 - Routing unit tests: 12/12 passed.
-- Preliminary emergency transactions: 7/7 expected outcomes.
-- Total transmission attempts: 10.
-- Scenario A: Normal operation.
-- Scenario B: Primary Wi-Fi path failure.
-- Scenario D: Wi-Fi and cellular path failure.
-- Single-path and multi-path comparative operation.
-- Emergency message identity preservation during retransmission.
-- Wireshark verification of normal operation and multi-path failover.
-- Emergency and transmission-level CSV result generation.
+- Normal communication verified.
+- Single-path failure verified.
+- Cellular failover verified.
+- Relay failover verified.
+- Emergency message identity preserved across retransmissions.
+- Wireshark failover captures collected.
 
-### Known Limitations
+### Component Versions
 
-- Communication paths are software-simulated.
-- Residential backup-power enforcement remains pending.
-- Periodic heartbeat monitoring remains pending.
-- Adaptive-cost routing is not implemented.
-- Persistent emergency message queuing is not implemented.
-- Preliminary results require additional experimental trials.
+- Routing Engine: v1.0.0
+- Routing Tests: v1.0.0
 
-## [v0.6.0] - 2026-12-13
+---
+
+## [0.4.0] — 2026-12-12 — Communication Gateway Architecture
 
 ### Added
-- Power management module for residential mains and hub backup power.
-- Dynamic detection of MAINS, BACKUP, and NONE power states.
-- Power-aware emergency transmission control.
-- Automatic communication restoration following simulated power recovery.
-- Power-aware emergency and transmission-level CSV logging.
-- Fifteen automated power management unit tests.
 
-### Changed
-- Updated emergency hub to software version v1.2.0.
-- Integrated power-state validation into emergency processing.
-- Suppressed emergency forwarding and status transmission
-  during complete simulated hub power loss.
-- Distinguished hub power loss from communication ACK timeouts.
+- Independent communication gateway processes.
+- Residential Wi-Fi gateway.
+- Cellular communication gateway.
+- Wireless relay gateway.
+- JSON-based communication path configuration.
+- Configurable communication availability.
+- Configurable transmission delay.
+- Configurable packet-loss probability.
+- Bidirectional emergency and acknowledgment forwarding.
+- Heartbeat message forwarding.
+- Gateway message-source validation.
+- Gateway diagnostic statistics.
+- Gateway verification tests.
 
-### Verified
-- Normal emergency communication under residential mains power.
-- Automatic cellular failover during residential power failure.
-- Single-path communication failure under identical power conditions.
-- Complete hub power-loss handling.
-- Successful communication following power restoration.
-- All 27 routing and power management unit tests.
-- All five power integration experiments.
+### Default Communication Delays
 
-### Known Limitations
-- Power conditions are simulated through configuration parameters.
-- Physical battery capacity and energy consumption are not modeled.
+| Communication Path | One-Way Delay |
+|---|---:|
+| Wi-Fi | 10 ms |
+| Cellular | 30 ms |
+| Relay | 60 ms |
+
+### Validation
+
+- Independent gateway communication verified.
+- Emergency message forwarding verified.
+- Acknowledgment forwarding verified.
+- Heartbeat forwarding verified.
+- Disabled-path packet dropping verified.
+- Configured communication delays verified.
+- Gateway verification packet captures collected.
+
+### Component Versions
+
+- Communication Gateway: v1.0.0
+- Communication Path Configuration: v1.0.0
+- Gateway Tests: v1.0.0
+
+---
+
+## [0.3.0] — 2026-12-12 — End-to-End Emergency Communication
+
+### Added
+
+- Emergency device module.
+- Communication hub module.
+- Emergency request generation.
+- Device-to-hub communication.
+- Hub-to-server communication.
+- Server acknowledgment processing.
+- Device delivery-status notification.
+- Emergency transaction timing.
+- End-to-end communication diagnostics.
+- Device-side delivery confirmation timeout.
+
+### Validation
+
+- Successful end-to-end emergency communication verified.
+- Emergency server unavailability behavior verified.
+- Communication following server restoration verified.
+- Emergency message identifier consistency verified.
+- End-to-end Wireshark captures collected.
+
+### Component Version
+
+- Emergency Device: v1.0.0
+
+---
+
+## [0.2.0] — December 2026 — EMRP Protocol and Emergency Server
+
+### Added
+
+- EMRP application-layer protocol implementation.
+- UTF-8 JSON message encoding.
+- Message decoding and validation.
+- Protocol version verification.
+- UUID-based emergency message identification.
+- UTC timestamp generation.
+- Emergency server module.
+- Emergency incident registration.
+- Application-layer acknowledgment generation.
+- Duplicate emergency incident detection.
+- Heartbeat request and acknowledgment support.
+- Server diagnostic statistics.
+- Protocol and server verification tests.
+
+### Supported Message Types
+
+- EMERGENCY
+- ACK
+- HEARTBEAT
+- HEARTBEAT_ACK
+- STATUS
+
+### Fixed
+
+#### BUG-001 — Windows UDP Socket Shutdown
+
+Blocking UDP socket reception prevented reliable keyboard-interrupt handling during application termination.
+
+Socket polling timeouts were introduced to improve shutdown responsiveness and resource cleanup.
+
+### Validation
+
+- Valid emergency request processing verified.
+- Duplicate emergency request handling verified.
+- Heartbeat acknowledgment verified.
+- Invalid protocol version rejection verified.
+- Missing mandatory field rejection verified.
+- Malformed JSON rejection verified.
+- Unsupported message type rejection verified.
+- Windows UDP socket shutdown verified.
+- Server validation packet captures collected.
+
+### Component Versions
+
+- EMRP Protocol Implementation: v1.2.0
+- Emergency Server: v1.0.1
+
+---
+
+## [0.1.0] — 2026-12-05 — Network Communication Foundation
+
+### Added
+
+- Initial project repository.
+- Modular Python project structure.
+- Shared communication configuration.
+- UDP socket communication foundation.
+- Communication endpoint definitions.
+- Localhost networking environment.
+- Socket verification tests.
+- Initial project documentation.
+- Git ignore configuration.
+- Development and stable branch organization.
+
+### Communication Endpoints
+
+| Component | UDP Port |
+|---|---:|
+| Emergency Server | 25001 |
+| Communication Hub | 25002 |
+| Wi-Fi Gateway | 25011 |
+| Cellular Gateway | 25012 |
+| Relay Gateway | 25013 |
+| Emergency Device | 25020 |
+
+### Validation
+
+- UDP socket binding verified.
+- Communication endpoint availability verified.
+- Bidirectional UDP communication verified.
+- Initial networking foundation established.
+
+---
+
+## Final Component Version Summary
+
+| Component | Version |
+|---|---|
+| Project Release | v1.0.0 — Planned |
+| EMRP Wire Protocol | v1 |
+| Protocol Package | v1.0.0 |
+| Shared Configuration | v1.3.0 |
+| EMRP Implementation | v1.2.0 |
+| Emergency Device | v1.0.0 |
+| Emergency Server | v1.0.1 |
+| Communication Hub | v1.2.0 |
+| Routing Engine | v1.0.0 |
+| Power Manager | v1.0.0 |
+| Communication Gateway | v1.0.0 |
+| Communication Path Configuration | v1.0.0 |
+| System Controller | v1.0.1 |
+| Experiment Runner | v1.0.0 |
+| Performance Analysis | v1.0.0 |
+| Interactive Dashboard | v1.1.0 |
+
+---
+
+## Known Limitations
+
+- Communication is implemented through localhost UDP endpoints.
+- Physical wireless communication hardware is not integrated.
+- Communication delay, packet loss, and power availability are simulated.
+- Adaptive cost-based routing is not implemented.
 - Persistent emergency message queuing is not implemented.
-- Communication gateways operate as localhost UDP processes.
+- Continuous heartbeat-based path selection is not implemented.
+- Emergency incident duplicate detection is maintained in memory.
+- Emergency transactions are processed sequentially.
+- Production-grade security mechanisms are not implemented.
+- Physical energy consumption is not measured.
+- The prototype is not connected to actual emergency dispatch services.
+
+---
+
+## Version History Notes
+
+Development milestones and Git release tags are maintained separately.
+
+The milestones documented between v0.7.0 and v0.9.2 represent completed development activities and do not necessarily correspond to individually published Git tags.
+
+The final v1.0.0 Git tag will be created after repository verification, documentation completion, and final release acceptance.
+
+---
+
+## Author
+
+Mahekkumar Pavthawala
+
+Electrical and Computer Engineering
+
+University of Detroit Mercy
+
+Fall 2026
